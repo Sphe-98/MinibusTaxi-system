@@ -1,0 +1,628 @@
+﻿@{
+    ViewBag.Title = "Minibus Taxi System";
+}
+
+<main class="homepage">
+    <!-- Hero Section -->
+    <section class="hero-section" aria-labelledby="heroTitle">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1 id="heroTitle" class="hero-title">
+                    <i class="fas fa-taxi"></i>
+                    Minibus Taxi System
+                </h1>
+                <p class="hero-subtitle">Reliable, Safe, and Efficient Group Transportation</p>
+                <p class="hero-description">
+                    Book minibus taxis for your group trips with ease. Our professional drivers and
+                    well-maintained vehicles ensure you reach your destination safely and comfortably.
+                </p>
+                <div class="hero-actions">
+                    @if (!User.Identity.IsAuthenticated)
+                    {
+                        @Html.ActionLink("Book a Trip", "Create", "TripRequests", null, new { @class = "btn btn-primary btn-lg" })
+                        @Html.ActionLink("Create Account", "Register", "Account", null, new { @class = "btn btn-outline-light btn-lg" })
+                    }
+                    else
+                    {
+                        if (User.IsInRole("Customer"))
+                        {
+                            @Html.ActionLink("Book a Trip", "Create", "TripRequests", null, new { @class = "btn btn-primary btn-lg" })
+                        }
+                        @Html.ActionLink("Go to Dashboard", "Index", User.IsInRole("Admin") ? "Admin" :
+                                 User.IsInRole("Driver") ? "Driver" :
+                                 User.IsInRole("Owner") ? "Owner" : "Customer", null, new { @class = "btn btn-outline-light btn-lg" })
+                    }
+                </div>
+            </div>
+            <div class="hero-image">
+                <i class="fas fa-bus-alt"></i>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section" aria-labelledby="featuresTitle">
+        <div class="container">
+            <h2 id="featuresTitle" class="section-title">Why Choose Our Service?</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>Group-Friendly</h3>
+                    <p>Perfect for groups of 10 or more people. Travel together comfortably in our spacious minibuses.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Safe & Secure</h3>
+                    <p>All our drivers are verified and vehicles are regularly maintained for your safety.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3>24/7 Service</h3>
+                    <p>Book your trips anytime, anywhere. We're available round the clock for your convenience.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <h3>Transparent Pricing</h3>
+                    <p>No hidden charges. See the trip costs upfront and approve before confirmation.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <h3>Wide Coverage</h3>
+                    <p>Service available across multiple locations. We'll get you where you need to go.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h3>Customer Support</h3>
+                    <p>Dedicated support team to assist you with bookings and any inquiries.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="process-section" aria-labelledby="processTitle">
+        <div class="container">
+            <h2 id="processTitle" class="section-title">How It Works</h2>
+            <div class="process-steps">
+                <div class="process-step">
+                    <div class="step-number">1</div>
+                    <div class="step-icon">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <h3>Book Your Trip</h3>
+                    <p>Fill out the trip request form with your pickup, destination, and passenger details.</p>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">2</div>
+                    <div class="step-icon">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <h3>Get Assigned</h3>
+                    <p>Our system assigns the best available driver and taxi for your journey.</p>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">3</div>
+                    <div class="step-icon">
+                        <i class="fas fa-taxi"></i>
+                    </div>
+                    <h3>Travel Comfortably</h3>
+                    <p>Your driver arrives on time for a safe and comfortable journey.</p>
+                </div>
+                <div class="process-step">
+                    <div class="step-number">4</div>
+                    <div class="step-icon">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <h3>Review & Pay</h3>
+                    <p>Review the trip charges and complete payment seamlessly.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Stats Section -->
+    <section class="stats-section" aria-labelledby="statsTitle">
+        <div class="container">
+            <h2 id="statsTitle" class="section-title">Our Impact</h2>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number" id="tripsCount">0</div>
+                    <div class="stat-label">Trips Completed</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="customersCount">0</div>
+                    <div class="stat-label">Happy Customers</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="driversCount">0</div>
+                    <div class="stat-label">Professional Drivers</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="taxisCount">0</div>
+                    <div class="stat-label">Fleet Vehicles</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section" aria-labelledby="ctaTitle">
+        <div class="container">
+            <div class="cta-content">
+                <h2 id="ctaTitle">Ready to Book Your Trip?</h2>
+                <p>Join thousands of satisfied customers who trust us for their group transportation needs.</p>
+                @if (!User.Identity.IsAuthenticated)
+                {
+                    <div class="cta-actions">
+                        @Html.ActionLink("Get Started Today", "Register", "Account", null, new { @class = "btn btn-light btn-lg" })
+                        @Html.ActionLink("Learn More", "About", "Home", null, new { @class = "btn btn-outline-light btn-lg" })
+                    </div>
+                }
+                else
+                {
+                    <div class="cta-actions">
+                        @Html.ActionLink("Book a Trip", "Create", "TripRequests", null, new { @class = "btn btn-light btn-lg" })
+                        @Html.ActionLink("View Dashboard", "Index", User.IsInRole("Admin") ? "Admin" :
+                                 User.IsInRole("Driver") ? "Driver" :
+                                 User.IsInRole("Owner") ? "Owner" : "Customer", null, new { @class = "btn btn-outline-light btn-lg" })
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+</main>
+
+@section Scripts {
+    <script>// Animate stats counter
+        function animateCounter(element, target, duration) {
+            let start = 0;
+            const increment = target / (duration / 16);
+            const timer = setInterval(() => {
+                start += increment;
+                if (start >= target) {
+                    element.textContent = target.toLocaleString();
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(start).toLocaleString();
+                }
+            }, 16);
+        }
+
+        $(document).ready(function () {
+            // Simulate stats - in real application, you would fetch these from your database
+            const stats = {
+                trips: 1250,
+                customers: 850,
+                drivers: 45,
+                taxis: 32
+            };
+
+            // Start animation when stats section comes into view
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        animateCounter(document.getElementById('tripsCount'), stats.trips, 2000);
+                        animateCounter(document.getElementById('customersCount'), stats.customers, 2000);
+                        animateCounter(document.getElementById('driversCount'), stats.drivers, 2000);
+                        animateCounter(document.getElementById('taxisCount'), stats.taxis, 2000);
+                        observer.unobserve(entry.target);
+                    }
+                });
+            });
+
+            observer.observe(document.querySelector('.stats-section'));
+        });</script>
+}
+
+<style>
+    .homepage {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* Hero Section */
+    .hero-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 100px 0;
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+    }
+
+    .hero-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 60px;
+        align-items: center;
+    }
+
+    .hero-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+        .hero-title i {
+            font-size: 3rem;
+            color: #ffd700;
+        }
+
+    .hero-subtitle {
+        font-size: 1.5rem;
+        font-weight: 300;
+        margin-bottom: 20px;
+        color: #e2e8f0;
+    }
+
+    .hero-description {
+        font-size: 1.1rem;
+        line-height: 1.6;
+        margin-bottom: 40px;
+        color: #cbd5e0;
+        max-width: 500px;
+    }
+
+    .hero-actions {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .hero-image {
+        text-align: center;
+    }
+
+        .hero-image i {
+            font-size: 15rem;
+            color: rgba(255, 255, 255, 0.1);
+            animation: float 6s ease-in-out infinite;
+        }
+
+    @@keyframes float {
+        0%, 100% {
+            transform: translateY(0px);
+        }
+
+        50% {
+            transform: translateY(-20px);
+        }
+    }
+
+    /* Sections Common Styles */
+    .section-title {
+        text-align: center;
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 60px;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    /* Features Section */
+    .features-section {
+        padding: 100px 0;
+        background: #f8fafc;
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 40px;
+    }
+
+    .feature-card {
+        background: white;
+        padding: 40px 30px;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: 1px solid #e2e8f0;
+    }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+    .feature-icon {
+        font-size: 3rem;
+        color: #667eea;
+        margin-bottom: 25px;
+    }
+
+    .feature-card h3 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 15px;
+    }
+
+    .feature-card p {
+        color: #718096;
+        line-height: 1.6;
+        font-size: 1rem;
+    }
+
+    /* Process Section */
+    .process-section {
+        padding: 100px 0;
+        background: white;
+    }
+
+    .process-steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 40px;
+    }
+
+    .process-step {
+        text-align: center;
+        position: relative;
+    }
+
+        .process-step:not(:last-child):after {
+            content: '';
+            position: absolute;
+            top: 60px;
+            right: -20px;
+            width: 40px;
+            height: 2px;
+            background: #667eea;
+            display: none;
+        }
+
+    .step-number {
+        width: 40px;
+        height: 40px;
+        background: #667eea;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        margin: 0 auto 20px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .step-icon {
+        font-size: 2.5rem;
+        color: #667eea;
+        margin-bottom: 20px;
+    }
+
+    .process-step h3 {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: #2d3748;
+        margin-bottom: 15px;
+    }
+
+    .process-step p {
+        color: #718096;
+        line-height: 1.6;
+    }
+
+    /* Stats Section */
+    .stats-section {
+        padding: 80px 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+        .stats-section .section-title {
+            color: white;
+        }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 40px;
+        text-align: center;
+    }
+
+    .stat-item {
+        padding: 30px 20px;
+    }
+
+    .stat-number {
+        font-size: 3rem;
+        font-weight: 800;
+        margin-bottom: 10px;
+        color: #ffd700;
+    }
+
+    .stat-label {
+        font-size: 1.1rem;
+        color: #e2e8f0;
+        font-weight: 500;
+    }
+
+    /* CTA Section */
+    .cta-section {
+        padding: 100px 0;
+        background: #2d3748;
+        color: white;
+        text-align: center;
+    }
+
+    .cta-content h2 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .cta-content p {
+        font-size: 1.2rem;
+        color: #cbd5e0;
+        margin-bottom: 40px;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .cta-actions {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+        padding: 12px 30px;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+
+    .btn-primary {
+        background: #667eea;
+        color: white;
+        border-color: #667eea;
+    }
+
+        .btn-primary:hover {
+            background: #5a67d8;
+            border-color: #5a67d8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+    .btn-outline-light {
+        background: transparent;
+        color: white;
+        border-color: white;
+    }
+
+        .btn-outline-light:hover {
+            background: white;
+            color: #667eea;
+            transform: translateY(-2px);
+        }
+
+    .btn-light {
+        background: white;
+        color: #667eea;
+        border-color: white;
+    }
+
+        .btn-light:hover {
+            background: #f7fafc;
+            border-color: #f7fafc;
+            transform: translateY(-2px);
+        }
+
+    .btn-outline-dark {
+        background: transparent;
+        color: #2d3748;
+        border-color: #2d3748;
+    }
+
+        .btn-outline-dark:hover {
+            background: #2d3748;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+    .btn-lg {
+        padding: 15px 40px;
+        font-size: 1.1rem;
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .hero-content {
+            grid-template-columns: 1fr;
+            text-align: center;
+            gap: 40px;
+        }
+
+        .hero-title {
+            font-size: 2.5rem;
+            justify-content: center;
+        }
+
+        .hero-image i {
+            font-size: 10rem;
+        }
+
+        .features-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .process-steps {
+            grid-template-columns: 1fr;
+        }
+
+            .process-steps .process-step:after {
+                display: none;
+            }
+
+        .section-title {
+            font-size: 2rem;
+        }
+
+        .hero-actions, .cta-actions {
+            flex-direction: column;
+            align-items: center;
+        }
+
+            .hero-actions .btn, .cta-actions .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+    }
+
+    @@media (max-width: 480px) {
+        .hero-section {
+            padding: 60px 0;
+            min-height: 70vh;
+        }
+
+        .hero-title {
+            font-size: 2rem;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+        }
+
+        .features-section, .process-section, .stats-section, .cta-section {
+            padding: 60px 0;
+        }
+
+        .feature-card {
+            padding: 30px 20px;
+        }
+    }
+</style>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">

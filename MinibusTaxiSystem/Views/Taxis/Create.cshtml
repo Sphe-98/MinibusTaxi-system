@@ -1,0 +1,984 @@
+﻿@model MinibusTaxiSystem.Models.Taxi
+@{
+    ViewBag.Title = "Add New Taxi";
+}
+
+<div class="create-taxi-container">
+    <div class="create-taxi-card">
+        <div class="create-header">
+            <div class="header-icon">
+                <i class="fas fa-taxi"></i>
+            </div>
+            <h2>Add New Taxi to Fleet</h2>
+            <p class="header-subtitle">Register a new minibus taxi with driver and owner information</p>
+        </div>
+
+        @using (Html.BeginForm("Create", "Taxis", FormMethod.Post, new { enctype = "multipart/form-data" }))
+        {
+            @Html.AntiForgeryToken()
+
+            @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+            <div class="form-sections">
+                <!-- Taxi Information Section -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <i class="fas fa-car"></i>
+                        <h3>Taxi Information</h3>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.RegistrationNumber, new { @class = "form-label" })
+                            <div class="input-group">
+                                <span class="input-icon">
+                                    <i class="fas fa-id-card"></i>
+                                </span>
+                                @Html.TextBoxFor(model => model.RegistrationNumber, new
+                                {
+                                    @class = "form-control",
+                                    placeholder = "e.g., ABC 123 GP",
+                                    required = "required"
+                                })
+                            </div>
+                            @Html.ValidationMessageFor(model => model.RegistrationNumber, "", new { @class = "validation-message" })
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.Make, new { @class = "form-label" })
+                            <div class="input-group">
+                                <span class="input-icon">
+                                    <i class="fas fa-industry"></i>
+                                </span>
+                                @Html.TextBoxFor(model => model.Make, new
+                                {
+                                    @class = "form-control",
+                                    placeholder = "e.g., Toyota, Nissan",
+                                    required = "required"
+                                })
+                            </div>
+                            @Html.ValidationMessageFor(model => model.Make, "", new { @class = "validation-message" })
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.Model, new { @class = "form-label" })
+                            <div class="input-group">
+                                <span class="input-icon">
+                                    <i class="fas fa-car-side"></i>
+                                </span>
+                                @Html.TextBoxFor(model => model.Model, new
+                                {
+                                    @class = "form-control",
+                                    placeholder = "e.g., Hiace, Urvan",
+                                    required = "required"
+                                })
+                            </div>
+                            @Html.ValidationMessageFor(model => model.Model, "", new { @class = "validation-message" })
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.Year, new { @class = "form-label" })
+                            <div class="input-group">
+                                <span class="input-icon">
+                                    <i class="fas fa-calendar"></i>
+                                </span>
+                                @Html.TextBoxFor(model => model.Year, new
+                                {
+                                    @class = "form-control",
+                                    type = "number",
+                                    min = "2000",
+                                    max = "2024",
+                                    placeholder = "e.g., 2020",
+                                    required = "required"
+                                })
+                            </div>
+                            @Html.ValidationMessageFor(model => model.Year, "", new { @class = "validation-message" })
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.Capacity, new { @class = "form-label" })
+                            <div class="input-group">
+                                <span class="input-icon">
+                                    <i class="fas fa-users"></i>
+                                </span>
+                                @Html.TextBoxFor(model => model.Capacity, new
+                                {
+                                    @class = "form-control",
+                                    type = "number",
+                                    min = "10",
+                                    max = "30",
+                                    placeholder = "e.g., 15",
+                                    required = "required"
+                                })
+                            </div>
+                            @Html.ValidationMessageFor(model => model.Capacity, "", new { @class = "validation-message" })
+                            <small class="form-text">Number of passengers the taxi can carry</small>
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(model => model.Color, new { @class = "form-label" })
+                            <div class="input-group">
+                                <span class="input-icon">
+                                    <i class="fas fa-palette"></i>
+                                </span>
+                                @Html.TextBoxFor(model => model.Color, new
+                                {
+                                    @class = "form-control",
+                                    placeholder = "e.g., White, Blue",
+                                    required = "required"
+                                })
+                            </div>
+                            @Html.ValidationMessageFor(model => model.Color, "", new { @class = "validation-message" })
+                        </div>
+                    </div>
+
+                    <!-- Taxi Picture Upload -->
+                    <div class="form-group">
+                        <label class="form-label">Taxi Picture</label>
+                        <div class="file-upload-container">
+                            <div class="file-upload-area" id="taxiUploadArea">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p class="upload-text">Click to upload taxi picture or drag and drop</p>
+                                <p class="upload-subtext">PNG, JPG, JPEG up to 5MB</p>
+                                <input type="file" name="taxiPicture" id="taxiPicture" accept="image/*" class="file-input" />
+                            </div>
+                            <div class="file-preview" id="taxiPreview"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Driver Information Section -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <i class="fas fa-user-tie"></i>
+                        <h3>Driver Information</h3>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.Label("DriverId", "Select Driver", new { @class = "form-label" })
+                        <div class="input-group">
+                            <span class="input-icon">
+                                <i class="fas fa-user"></i>
+                            </span>
+                            @Html.DropDownList("DriverId", null, "Select a Driver", new
+                            {
+                                @class = "form-control",
+                                required = "required",
+                                id = "driverSelect"
+                            })
+                        </div>
+                        @Html.ValidationMessageFor(model => model.DriverId, "", new { @class = "validation-message" })
+                    </div>
+
+                    <!-- Driver Details Display -->
+                    <div class="driver-details" id="driverDetails">
+                        <div class="driver-info-card">
+                            <div class="driver-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="driver-info">
+                                <h4>Select a driver to view details</h4>
+                                <p>Choose a driver from the dropdown above to see their information</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Driver Picture Upload -->
+                    <div class="form-group">
+                        <label class="form-label">Driver Picture (Optional)</label>
+                        <div class="file-upload-container">
+                            <div class="file-upload-area" id="driverUploadArea">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <p class="upload-text">Click to upload driver picture or drag and drop</p>
+                                <p class="upload-subtext">PNG, JPG, JPEG up to 5MB</p>
+                                <input type="file" name="driverPicture" id="driverPicture" accept="image/*" class="file-input" />
+                            </div>
+                            <div class="file-preview" id="driverPreview"></div>
+                        </div>
+                        <small class="form-text">Upload a picture for the selected driver (optional)</small>
+                    </div>
+                </div>
+
+                <!-- Owner Information Section -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <i class="fas fa-user-tie"></i>
+                        <h3>Owner Information</h3>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.Label("OwnerId", "Select Owner", new { @class = "form-label" })
+                        <div class="input-group">
+                            <span class="input-icon">
+                                <i class="fas fa-user-tie"></i>
+                            </span>
+                            @Html.DropDownList("OwnerId", null, "Select an Owner", new
+                            {
+                                @class = "form-control",
+                                required = "required",
+                                id = "ownerSelect"
+                            })
+                        </div>
+                        @Html.ValidationMessageFor(model => model.OwnerId, "", new { @class = "validation-message" })
+                    </div>
+
+                    <!-- Owner Details Display -->
+                    <div class="owner-details" id="ownerDetails">
+                        <div class="owner-info-card">
+                            <div class="owner-avatar">
+                                <i class="fas fa-user-tie"></i>
+                            </div>
+                            <div class="owner-info">
+                                <h4>Select an owner to view details</h4>
+                                <p>Choose an owner from the dropdown above to see their information</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status Section -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <i class="fas fa-cogs"></i>
+                        <h3>Status & Availability</h3>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="checkbox-container">
+                            @Html.CheckBoxFor(model => model.IsAvailable, new
+                            {
+                                @class = "checkbox-input",
+                                id = "isAvailable",
+                                @checked = "checked"
+                            })
+                            <span class="checkmark"></span>
+                            <label for="isAvailable" class="checkbox-label">
+                                Taxi is available for trips
+                            </label>
+                        </div>
+                        <small class="form-text">Uncheck if the taxi is currently under maintenance or unavailable</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Section -->
+            <div class="summary-section">
+                <h4><i class="fas fa-clipboard-check"></i> Taxi Summary</h4>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <span>Registration:</span>
+                        <strong id="summaryReg">-</strong>
+                    </div>
+                    <div class="summary-item">
+                        <span>Vehicle:</span>
+                        <strong id="summaryVehicle">-</strong>
+                    </div>
+                    <div class="summary-item">
+                        <span>Capacity:</span>
+                        <strong id="summaryCapacity">-</strong>
+                    </div>
+                    <div class="summary-item">
+                        <span>Driver:</span>
+                        <strong id="summaryDriver">-</strong>
+                    </div>
+                    <div class="summary-item">
+                        <span>Owner:</span>
+                        <strong id="summaryOwner">-</strong>
+                    </div>
+                    <div class="summary-item">
+                        <span>Status:</span>
+                        <strong id="summaryStatus">Available</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-plus-circle"></i>
+                    Add Taxi to Fleet
+                </button>
+                <a href="@Url.Action("Index", "Taxis")" class="cancel-btn">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script>// Driver details display
+        document.getElementById('driverSelect').addEventListener('change', function() {
+            const driverId = this.value;
+            const driverDetails = document.getElementById('driverDetails');
+
+            if (driverId) {
+                // In a real application, you would fetch driver details from the server
+                // For now, we'll simulate with the selected option text
+                const selectedOption = this.options[this.selectedIndex];
+                const driverName = selectedOption.text;
+
+                driverDetails.innerHTML = `
+                    <div class="driver-info-card active">
+                        <div class="driver-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="driver-info">
+                            <h4>${driverName}</h4>
+                            <p>Driver selected for this taxi</p>
+                            <div class="driver-meta">
+                                <span><i class="fas fa-id-card"></i> Driver ID: ${driverId}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('summaryDriver').textContent = driverName;
+            } else {
+                driverDetails.innerHTML = `
+                    <div class="driver-info-card">
+                        <div class="driver-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="driver-info">
+                            <h4>Select a driver to view details</h4>
+                            <p>Choose a driver from the dropdown above to see their information</p>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('summaryDriver').textContent = '-';
+            }
+        });
+
+        // Owner details display
+        document.getElementById('ownerSelect').addEventListener('change', function() {
+            const ownerId = this.value;
+            const ownerDetails = document.getElementById('ownerDetails');
+
+            if (ownerId) {
+                const selectedOption = this.options[this.selectedIndex];
+                const ownerName = selectedOption.text;
+
+                ownerDetails.innerHTML = `
+                    <div class="owner-info-card active">
+                        <div class="owner-avatar">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <div class="owner-info">
+                            <h4>${ownerName}</h4>
+                            <p>Owner of this taxi</p>
+                            <div class="owner-meta">
+                                <span><i class="fas fa-id-card"></i> Owner ID: ${ownerId}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                document.getElementById('summaryOwner').textContent = ownerName;
+            } else {
+                ownerDetails.innerHTML = `
+                    <div class="owner-info-card">
+                        <div class="owner-avatar">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <div class="owner-info">
+                            <h4>Select an owner to view details</h4>
+                            <p>Choose an owner from the dropdown above to see their information</p>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('summaryOwner').textContent = '-';
+            }
+        });
+
+        // Real-time summary updates
+        document.getElementById('RegistrationNumber').addEventListener('input', function() {
+            document.getElementById('summaryReg').textContent = this.value || '-';
+        });
+
+        document.getElementById('Make').addEventListener('input', updateVehicleSummary);
+        document.getElementById('Model').addEventListener('input', updateVehicleSummary);
+
+        function updateVehicleSummary() {
+            const make = document.getElementById('Make').value || '';
+            const model = document.getElementById('Model').value || '';
+            document.getElementById('summaryVehicle').textContent = `${make} ${model}`.trim() || '-';
+        }
+
+        document.getElementById('Capacity').addEventListener('input', function() {
+            document.getElementById('summaryCapacity').textContent = this.value ? `${this.value} people` : '-';
+        });
+
+        document.getElementById('isAvailable').addEventListener('change', function() {
+            document.getElementById('summaryStatus').textContent = this.checked ? 'Available' : 'Unavailable';
+        });
+
+        // File upload functionality
+        function setupFileUpload(uploadAreaId, previewId, inputId) {
+            const uploadArea = document.getElementById(uploadAreaId);
+            const preview = document.getElementById(previewId);
+            const fileInput = document.getElementById(inputId);
+
+            uploadArea.addEventListener('click', () => fileInput.click());
+
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    fileInput.files = files;
+                    handleFileSelect(files[0], preview, uploadArea);
+                }
+            });
+
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handleFileSelect(e.target.files[0], preview, uploadArea);
+                }
+            });
+        }
+
+        function handleFileSelect(file, preview, uploadArea) {
+            if (file && file.type.startsWith('image/')) {
+                if (file.size > 5 * 1024 * 1024) {
+                    alert('File size must be less than 5MB');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    preview.innerHTML = `
+                        <div class="preview-image">
+                            <img src="${e.target.result}" alt="Preview">
+                            <button type="button" class="remove-image" onclick="removeImage(this)">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    `;
+                    uploadArea.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                alert('Please select a valid image file (PNG, JPG, JPEG)');
+            }
+        }
+
+        function removeImage(button) {
+            const preview = button.closest('.file-preview');
+            const uploadArea = preview.previousElementSibling;
+            const fileInput = uploadArea.querySelector('.file-input');
+
+            preview.innerHTML = '';
+            uploadArea.style.display = 'block';
+            fileInput.value = '';
+        }
+
+        // Initialize file uploads
+        document.addEventListener('DOMContentLoaded', function() {
+            setupFileUpload('taxiUploadArea', 'taxiPreview', 'taxiPicture');
+            setupFileUpload('driverUploadArea', 'driverPreview', 'driverPicture');
+
+            // Set current year as max for year input
+            const currentYear = new Date().getFullYear();
+            document.getElementById('Year').max = currentYear;
+        });
+
+        // Form submission
+        $('form').on('submit', function() {
+            const btn = $(this).find('.submit-btn');
+            btn.html('<i class="fas fa-spinner fa-spin"></i> Adding Taxi...');
+            btn.prop('disabled', true);
+        });</script>
+}
+
+<style>
+    .create-taxi-container {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 40px 20px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .create-taxi-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        padding: 40px;
+        width: 100%;
+        max-width: 1000px;
+    }
+
+    .create-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .header-icon {
+        font-size: 3rem;
+        color: #667eea;
+        margin-bottom: 15px;
+    }
+
+    .create-header h2 {
+        color: #2d3748;
+        font-weight: 700;
+        margin-bottom: 8px;
+        font-size: 2rem;
+    }
+
+    .header-subtitle {
+        color: #718096;
+        font-size: 1.1rem;
+        margin: 0;
+    }
+
+    .form-sections {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+    }
+
+    .form-section {
+        background: #f8fafc;
+        border-radius: 15px;
+        padding: 25px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+        .section-header i {
+            font-size: 1.5rem;
+            color: #667eea;
+            width: 30px;
+            text-align: center;
+        }
+
+        .section-header h3 {
+            margin: 0;
+            color: #2d3748;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #4a5568;
+    }
+
+    .input-group {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .input-icon {
+        position: absolute;
+        left: 15px;
+        color: #a0aec0;
+        z-index: 2;
+        font-size: 1rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 15px 12px 45px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: white;
+    }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+    .validation-message {
+        color: #e53e3e;
+        font-size: 0.875rem;
+        margin-top: 5px;
+        display: block;
+    }
+
+    .form-text {
+        color: #718096;
+        font-size: 0.875rem;
+        margin-top: 5px;
+    }
+
+    /* File Upload Styles */
+    .file-upload-container {
+        margin-top: 10px;
+    }
+
+    .file-upload-area {
+        border: 2px dashed #cbd5e0;
+        border-radius: 10px;
+        padding: 40px 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: #f7fafc;
+    }
+
+        .file-upload-area:hover {
+            border-color: #667eea;
+            background: #edf2f7;
+        }
+
+        .file-upload-area.dragover {
+            border-color: #667eea;
+            background: #e6fffa;
+        }
+
+        .file-upload-area i {
+            font-size: 2.5rem;
+            color: #a0aec0;
+            margin-bottom: 15px;
+        }
+
+    .upload-text {
+        font-weight: 600;
+        color: #4a5568;
+        margin-bottom: 5px;
+    }
+
+    .upload-subtext {
+        color: #718096;
+        font-size: 0.875rem;
+    }
+
+    .file-input {
+        display: none;
+    }
+
+    .file-preview {
+        margin-top: 15px;
+    }
+
+    .preview-image {
+        position: relative;
+        display: inline-block;
+        margin-right: 15px;
+        margin-bottom: 15px;
+    }
+
+        .preview-image img {
+            width: 150px;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+        }
+
+    .remove-image {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        width: 24px;
+        height: 24px;
+        background: #e53e3e;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+    }
+
+    /* Driver and Owner Info Cards */
+    .driver-info-card, .owner-info-card {
+        background: white;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        transition: all 0.3s ease;
+    }
+
+        .driver-info-card.active, .owner-info-card.active {
+            border-color: #667eea;
+            background: #f0fff4;
+        }
+
+    .driver-avatar, .owner-avatar {
+        width: 60px;
+        height: 60px;
+        background: #667eea;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+    }
+
+    .owner-avatar {
+        background: #ed8936;
+    }
+
+    .driver-info h4, .owner-info h4 {
+        margin: 0 0 5px 0;
+        color: #2d3748;
+    }
+
+    .driver-info p, .owner-info p {
+        margin: 0 0 8px 0;
+        color: #718096;
+    }
+
+    .driver-meta, .owner-meta {
+        font-size: 0.875rem;
+        color: #4a5568;
+    }
+
+        .driver-meta i, .owner-meta i {
+            margin-right: 5px;
+        }
+
+    /* Checkbox Styles */
+    .checkbox-container {
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        font-size: 1rem;
+        color: #4a5568;
+    }
+
+    .checkbox-input {
+        opacity: 0;
+        position: absolute;
+    }
+
+    .checkmark {
+        width: 20px;
+        height: 20px;
+        border: 2px solid #cbd5e0;
+        border-radius: 4px;
+        margin-right: 12px;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+
+    .checkbox-input:checked + .checkmark {
+        background-color: #667eea;
+        border-color: #667eea;
+    }
+
+        .checkbox-input:checked + .checkmark:after {
+            content: '✓';
+            position: absolute;
+            color: white;
+            font-size: 14px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+    .checkbox-label {
+        font-weight: 600;
+    }
+
+    /* Summary Section */
+    .summary-section {
+        background: white;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 25px;
+        margin: 30px 0;
+    }
+
+        .summary-section h4 {
+            margin: 0 0 20px 0;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+    }
+
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-item span {
+            color: #718096;
+            font-weight: 500;
+        }
+
+        .summary-item strong {
+            color: #2d3748;
+        }
+
+    /* Form Actions */
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 30px;
+        padding-top: 25px;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .submit-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 15px 30px;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+    .cancel-btn {
+        background: #e2e8f0;
+        color: #4a5568;
+        border: none;
+        padding: 15px 25px;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .cancel-btn:hover {
+            background: #cbd5e0;
+            color: #2d3748;
+            text-decoration: none;
+        }
+
+    .alert {
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 25px;
+    }
+
+    .alert-danger {
+        background-color: #fed7d7;
+        border: 1px solid #feb2b2;
+        color: #c53030;
+    }
+
+    @@media (max-width: 768px) {
+        .create-taxi-card {
+            padding: 25px;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .summary-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .driver-info-card, .owner-info-card {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .create-taxi-container {
+            padding: 20px 10px;
+        }
+
+        .create-taxi-card {
+            padding: 20px;
+        }
+
+        .form-section {
+            padding: 20px;
+        }
+
+        .section-header {
+            flex-direction: column;
+            text-align: center;
+            gap: 8px;
+        }
+    }
+</style>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">

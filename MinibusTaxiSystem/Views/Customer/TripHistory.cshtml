@@ -1,0 +1,39 @@
+﻿@model IEnumerable<MinibusTaxiSystem.Models.TripRequest>
+@{
+    ViewBag.Title = "My Trip History";
+}
+
+<div class="trip-history">
+    <h2><i class="fas fa-history"></i> My Trip History</h2>
+
+    @if (Model.Any())
+    {
+        <div class="trips-list">
+            @foreach (var trip in Model)
+            {
+                <div class="trip-card">
+                    <div class="trip-header">
+                        <h4>@trip.PickupLocation to @trip.Destination</h4>
+                        <span class="status @trip.Status.ToLower()">@trip.Status</span>
+                    </div>
+                    <div class="trip-details">
+                        <p><i class="fas fa-calendar"></i> @trip.RequestedDate.ToString("MMM dd, yyyy hh:mm tt")</p>
+                        <p><i class="fas fa-users"></i> @trip.NumberOfPeople passengers</p>
+                        <p><i class="fas fa-taxi"></i> @(trip.Taxi?.RegistrationNumber ?? "Not assigned")</p>
+                    </div>
+                    <div class="trip-actions">
+                        @Html.ActionLink("View Details", "TripDetails", new { id = trip.TripRequestId }, new { @class = "btn btn-primary btn-sm" })
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="fas fa-road fa-3x"></i>
+            <p>No trips yet</p>
+            @Html.ActionLink("Book Your First Trip", "BookTrip", null, new { @class = "btn btn-primary" })
+        </div>
+    }
+</div>

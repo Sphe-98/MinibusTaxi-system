@@ -1,0 +1,55 @@
+﻿@{
+    ViewBag.Title = "Charge Rejected";
+}
+
+<div class="status-page">
+    <div class="status-container warning">
+        <i class="fas fa-times-circle"></i>
+        <h1>Charge Rejected</h1>
+        <p>You have rejected the charge. The taxi owner has been notified and may submit a revised charge.</p>
+        <div class="action-links">
+            @Html.ActionLink("Back to Dashboard", "Index", "Customer", null, new { @class = "btn btn-primary" })
+        </div>
+    </div>
+</div>
+
+<style>
+    .status-page {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 60vh;
+        padding: 20px;
+    }
+
+    .status-container {
+        text-align: center;
+        padding: 40px;
+        border-radius: 10px;
+        max-width: 500px;
+    }
+
+        .status-container.warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .status-container i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+    .btn {
+        padding: 10px 20px;
+        text-decoration: none;
+        border-radius: 5px;
+        margin: 5px;
+    }
+
+    .btn-primary {
+        background: #007bff;
+        color: white;
+    }
+</style>
+

@@ -1,0 +1,53 @@
+﻿@model IEnumerable<MinibusTaxiSystem.Models.TripRequest>
+
+@{
+    ViewBag.Title = "My Trip Requests";
+}
+
+<h2>My Trip Requests</h2>
+
+<table class="table">
+    <tr>
+        <th>Customer</th>
+        <th>Pickup</th>
+        <th>Destination</th>
+        <th>Date</th>
+        <th>People</th>
+        <th>Status</th>
+        <th>Actions</th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@Html.DisplayFor(modelItem => item.CustomerName)</td>
+            <td>@Html.DisplayFor(modelItem => item.PickupLocation)</td>
+            <td>@Html.DisplayFor(modelItem => item.Destination)</td>
+            <td>@Html.DisplayFor(modelItem => item.RequestedDate)</td>
+            <td>@Html.DisplayFor(modelItem => item.NumberOfPeople)</td>
+            <td>@Html.DisplayFor(modelItem => item.Status)</td>
+            <td>
+                @if (item.Status == "Assigned")
+                {
+                    using (Html.BeginForm("AcceptRequest", "TripRequests", new { id = item.TripRequestId }, FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-success btn-sm">Accept</button>
+                    }
+
+                    using (Html.BeginForm("RejectRequest", "TripRequests", new { id = item.TripRequestId }, FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        <input type="text" name="rejectionReason" placeholder="Reason for rejection" class="form-control" required />
+                        <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                    }
+                }
+                else if (item.Status == "Accepted")
+                {
+                    @Html.ActionLink("Submit Charges", "CreateCharge", "TripCharges", new { tripRequestId = item.TripRequestId }, new { @class = "btn btn-primary btn-sm" })
+                }
+            </td>
+        </tr>
+    }
+</table>
+

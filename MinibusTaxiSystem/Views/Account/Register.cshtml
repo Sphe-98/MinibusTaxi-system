@@ -1,0 +1,795 @@
+﻿@model MinibusTaxiSystem.Models.RegisterViewModel
+@{
+    ViewBag.Title = "Register";
+}
+
+<div class="register-customer-container">
+    <div class="register-customer-card">
+        <div class="register-header">
+            <div class="header-icon">
+                <i class="fas fa-user-plus"></i>
+            </div>
+            <h2>Create Your Account</h2>
+            <p class="header-subtitle">Join our minibus taxi service today</p>
+        </div>
+
+        @using (Html.BeginForm("Register", "Account", FormMethod.Post, new { @class = "register-customer-form", role = "form" }))
+        {
+            @Html.AntiForgeryToken()
+
+            @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+            <div class="form-sections">
+                <!-- Personal Information Section -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <i class="fas fa-user"></i>
+                        <h3>Personal Information</h3>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.FirstName, new { @class = "form-label" })
+                            <div class="input-group">
+                                <span class="input-icon">
+                                    <i class="fas fa-user"></i>
+                                </span>
+                                @Html.TextBoxFor(m => m.FirstName, new
+                                {
+                                    @class = "form-control",
+                                    placeholder = "Enter your first name"
+                                })
+                            </div>
+                            @Html.ValidationMessageFor(m => m.FirstName, "", new { @class = "validation-message" })
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.LastName, new { @class = "form-label" })
+                            <div class="input-group">
+                                <span class="input-icon">
+                                    <i class="fas fa-user"></i>
+                                </span>
+                                @Html.TextBoxFor(m => m.LastName, new
+                                {
+                                    @class = "form-control",
+                                    placeholder = "Enter your last name"
+                                })
+                            </div>
+                            @Html.ValidationMessageFor(m => m.LastName, "", new { @class = "validation-message" })
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Information Section -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <i class="fas fa-address-book"></i>
+                        <h3>Contact Information</h3>
+                    </div>
+
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Email, new { @class = "form-label" })
+                        <div class="input-group">
+                            <span class="input-icon">
+                                <i class="fas fa-envelope"></i>
+                            </span>
+                            @Html.TextBoxFor(m => m.Email, new
+                            {
+                                @class = "form-control",
+                                placeholder = "your.email@example.com",
+                                type = "email"
+                            })
+                        </div>
+                        @Html.ValidationMessageFor(m => m.Email, "", new { @class = "validation-message" })
+                    </div>
+
+                    <div class="form-group">
+                        @Html.LabelFor(m => m.Phone, new { @class = "form-label" })
+                        <div class="input-group">
+                            <span class="input-icon">
+                                <i class="fas fa-phone"></i>
+                            </span>
+                            @Html.TextBoxFor(m => m.Phone, new
+                            {
+                                @class = "form-control",
+                                placeholder = "012 345 6789",
+                                type = "tel"
+                            })
+                        </div>
+                        @Html.ValidationMessageFor(m => m.Phone, "", new { @class = "validation-message" })
+                    </div>
+                </div>
+
+                <!-- Account Security Section -->
+                <div class="form-section">
+                    <div class="section-header">
+                        <i class="fas fa-lock"></i>
+                        <h3>Account Security</h3>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.Password, new { @class = "form-label" })
+                            <div class="input-group">
+                                <span class="input-icon">
+                                    <i class="fas fa-key"></i>
+                                </span>
+                                @Html.PasswordFor(m => m.Password, new
+                                {
+                                    @class = "form-control",
+                                    placeholder = "Create a strong password",
+                                    id = "password"
+                                })
+                                <span class="password-toggle" onclick="togglePassword('password')">
+                                    <i class="fas fa-eye"></i>
+                                </span>
+                            </div>
+                            @Html.ValidationMessageFor(m => m.Password, "", new { @class = "validation-message" })
+                        </div>
+
+                        <div class="form-group">
+                            @Html.LabelFor(m => m.ConfirmPassword, new { @class = "form-label" })
+                            <div class="input-group">
+                                <span class="input-icon">
+                                    <i class="fas fa-key"></i>
+                                </span>
+                                @Html.PasswordFor(m => m.ConfirmPassword, new
+                                {
+                                    @class = "form-control",
+                                    placeholder = "Confirm your password",
+                                    id = "confirmPassword"
+                                })
+                                <span class="password-toggle" onclick="togglePassword('confirmPassword')">
+                                    <i class="fas fa-eye"></i>
+                                </span>
+                            </div>
+                            @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "validation-message" })
+                        </div>
+                    </div>
+
+                    <div class="password-requirements">
+                        <h4>Password Requirements:</h4>
+                        <ul>
+                            <li id="req-length">✓ At least 6 characters</li>
+                            <li id="req-digit">✓ At least one number</li>
+                            <li id="req-special">✓ At least one special character</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="terms-agreement">
+                <label class="checkbox-container">
+                    <input type="checkbox" id="agreeTerms" required>
+                    <span class="checkmark"></span>
+                    <span class="checkbox-label">
+                        I agree to the <a href="#" class="terms-link">Terms of Service</a> and <a href="#" class="terms-link">Privacy Policy</a>
+                    </span>
+                </label>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    <i class="fas fa-user-plus"></i>
+                    Create Account
+                </button>
+                <div class="login-link">
+                    Already have an account?
+                    <a href="@Url.Action("Login", "Account")" class="login-link-text">Sign in here</a>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="register-sidebar">
+        <div class="sidebar-card">
+            <div class="sidebar-icon">
+                <i class="fas fa-taxi"></i>
+            </div>
+            <h3>Why Register?</h3>
+            <ul class="sidebar-features">
+                <li>
+                    <i class="fas fa-check"></i>
+                    <span>Book minibus taxis for groups</span>
+                </li>
+                <li>
+                    <i class="fas fa-check"></i>
+                    <span>Track your trip history</span>
+                </li>
+                <li>
+                    <i class="fas fa-check"></i>
+                    <span>Manage trip charges online</span>
+                </li>
+                <li>
+                    <i class="fas fa-check"></i>
+                    <span>Quick and easy booking</span>
+                </li>
+                <li>
+                    <i class="fas fa-check"></i>
+                    <span>Secure payment handling</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="sidebar-card">
+            <div class="sidebar-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <h3>Safe & Reliable</h3>
+            <div class="security-features">
+                <div class="feature-item">
+                    <i class="fas fa-user-shield"></i>
+                    <div>
+                        <strong>Verified Drivers</strong>
+                        <p>All our drivers are thoroughly screened</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-car-side"></i>
+                    <div>
+                        <strong>Quality Vehicles</strong>
+                        <p>Well-maintained minibus taxis</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-headset"></i>
+                    <div>
+                        <strong>24/7 Support</strong>
+                        <p>Always here to help you</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script>
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            const icon = input.parentNode.querySelector('.password-toggle i');
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        // Password strength indicator
+        $(document).ready(function () {
+            $('#password').on('input', function () {
+                const password = $(this).val();
+
+                // Check length
+                $('#req-length').toggleClass('met', password.length >= 6);
+
+                // Check for digit
+                $('#req-digit').toggleClass('met', /\d/.test(password));
+
+                // Check for special character
+                $('#req-special').toggleClass('met', /[!@@#$%^&*(),.?":{}|<>]/.test(password));
+            });
+
+            // Form submission enhancement
+            $('.register-customer-form').on('submit', function (e) {
+                const termsChecked = $('#agreeTerms').is(':checked');
+                if (!termsChecked) {
+                    e.preventDefault();
+                    alert('Please agree to the Terms of Service and Privacy Policy to continue.');
+                    return false;
+                }
+
+                const btn = $(this).find('.submit-btn');
+                btn.html('<i class="fas fa-spinner fa-spin"></i> Creating Account...');
+                btn.prop('disabled', true);
+            });
+
+            // Input focus effects
+            $('.form-control').on('focus', function () {
+                $(this).parent().addClass('focused');
+            }).on('blur', function () {
+                $(this).parent().removeClass('focused');
+            });
+
+            // Auto-format phone number
+            $('#Phone').on('input', function () {
+                let phone = $(this).val().replace(/\D/g, '');
+                if (phone.length > 3 && phone.length <= 6) {
+                    phone = phone.replace(/(\d{3})(\d{0,3})/, '$1 $2');
+                } else if (phone.length > 6) {
+                    phone = phone.replace(/(\d{3})(\d{3})(\d{0,4})/, '$1 $2 $3');
+                }
+                $(this).val(phone);
+            });
+
+            // Real-time form validation
+            $('.form-control').on('blur', function () {
+                const $this = $(this);
+                const $formGroup = $this.closest('.form-group');
+
+                if ($this.val().trim() === '') {
+                    $formGroup.addClass('error');
+                } else {
+                    $formGroup.removeClass('error');
+                }
+            });
+        });
+    </script>
+}
+
+<style>
+    .register-customer-container {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 40px 20px;
+        display: flex;
+        gap: 30px;
+        align-items: flex-start;
+        justify-content: center;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .register-customer-card {
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        padding: 40px;
+        width: 100%;
+        max-width: 800px;
+    }
+
+    .register-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .header-icon {
+        font-size: 3rem;
+        color: #667eea;
+        margin-bottom: 15px;
+    }
+
+    .register-header h2 {
+        color: #2d3748;
+        font-weight: 700;
+        margin-bottom: 8px;
+        font-size: 2rem;
+    }
+
+    .header-subtitle {
+        color: #718096;
+        font-size: 1.1rem;
+        margin: 0;
+    }
+
+    .form-sections {
+        display: flex;
+        flex-direction: column;
+        gap: 30px;
+    }
+
+    .form-section {
+        background: #f8fafc;
+        border-radius: 15px;
+        padding: 25px;
+        border: 1px solid #e2e8f0;
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+        .section-header i {
+            font-size: 1.5rem;
+            color: #667eea;
+            width: 30px;
+            text-align: center;
+        }
+
+        .section-header h3 {
+            margin: 0;
+            color: #2d3748;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+        .form-group.error .form-control {
+            border-color: #e53e3e;
+        }
+
+        .form-group.error .input-icon {
+            color: #e53e3e;
+        }
+
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #4a5568;
+    }
+
+    .input-group {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .input-icon {
+        position: absolute;
+        left: 15px;
+        color: #a0aec0;
+        z-index: 2;
+        font-size: 1rem;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px 15px 12px 45px;
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: white;
+    }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+    .input-group.focused .input-icon {
+        color: #667eea;
+    }
+
+    .password-toggle {
+        position: absolute;
+        right: 15px;
+        color: #a0aec0;
+        cursor: pointer;
+        z-index: 2;
+        font-size: 1rem;
+        transition: color 0.3s ease;
+    }
+
+        .password-toggle:hover {
+            color: #667eea;
+        }
+
+    .validation-message {
+        color: #e53e3e;
+        font-size: 0.875rem;
+        margin-top: 5px;
+        display: block;
+    }
+
+    .password-requirements {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+        margin-top: 15px;
+    }
+
+        .password-requirements h4 {
+            margin: 0 0 10px 0;
+            color: #2d3748;
+            font-size: 0.9rem;
+        }
+
+        .password-requirements ul {
+            margin: 0;
+            padding-left: 0;
+            list-style: none;
+        }
+
+        .password-requirements li {
+            color: #a0aec0;
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+            transition: color 0.3s ease;
+        }
+
+            .password-requirements li.met {
+                color: #38a169;
+            }
+
+            .password-requirements li:before {
+                content: '✗';
+                margin-right: 8px;
+            }
+
+            .password-requirements li.met:before {
+                content: '✓';
+            }
+
+    .terms-agreement {
+        margin: 30px 0;
+        padding: 20px;
+        background: #f0fff4;
+        border-radius: 10px;
+        border: 1px solid #c6f6d5;
+    }
+
+    .checkbox-container {
+        display: flex;
+        align-items: flex-start;
+        cursor: pointer;
+        font-size: 0.9rem;
+        color: #4a5568;
+        line-height: 1.4;
+    }
+
+    .checkbox-input {
+        opacity: 0;
+        position: absolute;
+    }
+
+    .checkmark {
+        width: 18px;
+        height: 18px;
+        border: 2px solid #cbd5e0;
+        border-radius: 4px;
+        margin-right: 12px;
+        position: relative;
+        transition: all 0.3s ease;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    .checkbox-input:checked + .checkmark {
+        background-color: #667eea;
+        border-color: #667eea;
+    }
+
+        .checkbox-input:checked + .checkmark:after {
+            content: '✓';
+            position: absolute;
+            color: white;
+            font-size: 12px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+    .terms-link {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+        .terms-link:hover {
+            text-decoration: underline;
+        }
+
+    .form-actions {
+        text-align: center;
+    }
+
+    .submit-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        padding: 15px 40px;
+        border-radius: 10px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+    .login-link {
+        color: #718096;
+        font-size: 0.95rem;
+    }
+
+    .login-link-text {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        margin-left: 5px;
+    }
+
+        .login-link-text:hover {
+            text-decoration: underline;
+        }
+
+    .register-sidebar {
+        width: 100%;
+        max-width: 350px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .sidebar-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .sidebar-icon {
+        font-size: 2rem;
+        color: #667eea;
+        margin-bottom: 15px;
+        text-align: center;
+    }
+
+    .sidebar-card h3 {
+        color: #2d3748;
+        margin-bottom: 15px;
+        text-align: center;
+        font-size: 1.2rem;
+    }
+
+    .sidebar-features {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+        .sidebar-features li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            color: #4a5568;
+        }
+
+            .sidebar-features li i {
+                color: #48bb78;
+                font-size: 0.9rem;
+            }
+
+    .security-features {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .feature-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 12px;
+        background: rgba(102, 126, 234, 0.05);
+        border-radius: 8px;
+        border-left: 3px solid #667eea;
+    }
+
+        .feature-item i {
+            font-size: 1.2rem;
+            color: #667eea;
+            margin-top: 2px;
+            min-width: 20px;
+        }
+
+        .feature-item strong {
+            color: #2d3748;
+            font-size: 0.9rem;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .feature-item p {
+            color: #718096;
+            font-size: 0.8rem;
+            margin: 0;
+            line-height: 1.3;
+        }
+
+    .alert {
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 25px;
+    }
+
+    .alert-danger {
+        background-color: #fed7d7;
+        border: 1px solid #feb2b2;
+        color: #c53030;
+    }
+
+    @@media (max-width: 1024px) {
+        .register-customer-container {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .register-sidebar {
+            max-width: 800px;
+            flex-direction: row;
+        }
+
+        .sidebar-card {
+            flex: 1;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .register-customer-card {
+            padding: 25px;
+        }
+
+        .form-row {
+            grid-template-columns: 1fr;
+        }
+
+        .register-sidebar {
+            flex-direction: column;
+        }
+
+        .feature-item {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .register-customer-container {
+            padding: 20px 10px;
+        }
+
+        .register-customer-card {
+            padding: 20px;
+        }
+
+        .form-section {
+            padding: 20px;
+        }
+
+        .section-header {
+            flex-direction: column;
+            text-align: center;
+            gap: 8px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+

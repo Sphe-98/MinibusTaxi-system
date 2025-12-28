@@ -1,0 +1,54 @@
+﻿@{
+    ViewBag.Title = "Charge Accepted";
+}
+
+<div class="status-page">
+    <div class="status-container success">
+        <i class="fas fa-check-circle"></i>
+        <h1>Charge Accepted!</h1>
+        <p>Thank you for accepting the charge. Your trip will be assigned to a driver shortly.</p>
+        <div class="action-links">
+            @Html.ActionLink("Back to Dashboard", "Index", "Customer", null, new { @class = "btn btn-primary" })
+        </div>
+    </div>
+</div>
+
+<style>
+    .status-page {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 60vh;
+        padding: 20px;
+    }
+
+    .status-container {
+        text-align: center;
+        padding: 40px;
+        border-radius: 10px;
+        max-width: 500px;
+    }
+
+        .status-container.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-container i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+    .btn {
+        padding: 10px 20px;
+        text-decoration: none;
+        border-radius: 5px;
+        margin: 5px;
+    }
+
+    .btn-primary {
+        background: #007bff;
+        color: white;
+    }
+</style>

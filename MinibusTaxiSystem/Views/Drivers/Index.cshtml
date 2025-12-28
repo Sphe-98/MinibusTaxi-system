@@ -1,0 +1,37 @@
+﻿@model IEnumerable<MinibusTaxiSystem.Models.Driver>
+@{
+    ViewBag.Title = "Manage Drivers";
+}
+
+<h2>Manage Drivers</h2>
+
+<p>
+    @Html.ActionLink("Create New", "Create")
+</p>
+
+<table class="table">
+    <tr>
+        <th>Name</th>
+        <th>License Number</th>
+        <th>Phone</th>
+        <th>Email</th>
+        <th>Status</th>
+        <th>Actions</th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@Html.DisplayFor(modelItem => item.FullName)</td>
+            <td>@Html.DisplayFor(modelItem => item.LicenseNumber)</td>
+            <td>@Html.DisplayFor(modelItem => item.Phone)</td>
+            <td>@Html.DisplayFor(modelItem => item.Email)</td>
+            <td>@(item.IsActive ? "Active" : "Inactive")</td>
+            <td>
+                @Html.ActionLink("Edit", "Edit", new { id = item.DriverId }) |
+                @Html.ActionLink("Details", "Details", new { id = item.DriverId }) |
+                @Html.ActionLink("Delete", "Delete", new { id = item.DriverId })
+            </td>
+        </tr>
+    }
+</table>

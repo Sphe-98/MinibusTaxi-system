@@ -1,0 +1,1030 @@
+﻿@model MinibusTaxiSystem.Models.AdminDashboardViewModel
+@{
+    ViewBag.Title = "Admin Dashboard";
+}
+
+<div class="admin-dashboard">
+    <div class="dashboard-header">
+        <h2><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h2>
+        <p>Welcome to Minibus Taxi System Administration</p>
+    </div>
+
+    <!-- Statistics Overview -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-taxi"></i>
+            </div>
+            <div class="stat-info">
+                <h3>@Model.TotalTaxis</h3>
+                <p>Total Taxis</p>
+            </div>
+            <div class="stat-trend">
+                <i class="fas fa-arrow-up text-success"></i>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-info">
+                <h3>@Model.TotalDrivers</h3>
+                <p>Active Drivers</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-user-tie"></i>
+            </div>
+            <div class="stat-info">
+                <h3>@Model.TotalOwners</h3>
+                <p>Taxi Owners</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-user-friends"></i>
+            </div>
+            <div class="stat-info">
+                <h3>@Model.TotalCustomers</h3>
+                <p>Registered Customers</p>
+            </div>
+        </div>
+
+        <div class="stat-card revenue-card">
+            <div class="stat-icon">
+                <i class="fas fa-money-bill-wave"></i>
+            </div>
+            <div class="stat-info">
+                <h3>R @Model.TotalRevenue.ToString("N2")</h3>
+                <p>Total Revenue</p>
+            </div>
+            <div class="stat-subtext">
+                R @Model.PendingRevenue.ToString("N2") pending
+            </div>
+        </div>
+
+        <div class="stat-card trips-card">
+            <div class="stat-icon">
+                <i class="fas fa-road"></i>
+            </div>
+            <div class="stat-info">
+                <h3>@Model.TotalTripRequests</h3>
+                <p>Total Trips</p>
+            </div>
+            <div class="stat-breakdown">
+                <span class="badge completed">@Model.CompletedTrips done</span>
+                <span class="badge active">@Model.ActiveTrips active</span>
+            </div>
+        </div>
+
+        <!-- New Charge Management Stats -->
+        <div class="stat-card charges-card">
+            <div class="stat-icon">
+                <i class="fas fa-file-invoice-dollar"></i>
+            </div>
+            <div class="stat-info">
+                <h3>@Model.PendingChargesCount</h3>
+                <p>Pending Charges</p>
+            </div>
+            <div class="stat-badge urgent">
+                Review Required
+            </div>
+        </div>
+
+        <div class="stat-card ready-card">
+            <div class="stat-icon">
+                <i class="fas fa-user-check"></i>
+            </div>
+            <div class="stat-info">
+                <h3>@Model.ReadyForDriverTrips</h3>
+                <p>Ready for Driver</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-content">
+        <div class="content-row">
+            <!-- Pending Charges for Review -->
+            <div class="content-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-file-invoice-dollar"></i> Pending Charges</h3>
+                    <span class="badge bg-warning">@Model.PendingChargesCount</span>
+                </div>
+                <div class="card-body">
+                    @if (Model.PendingChargesCount > 0)
+                    {
+                        <div class="pending-charges-list">
+                            <!-- This would be populated from the controller -->
+                            <div class="charge-alert">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <div class="alert-content">
+                                    <strong>@Model.PendingChargesCount charges need review</strong>
+                                    <p>Owners have submitted charges awaiting your approval</p>
+                                </div>
+                                <div class="alert-action">
+                                    @Html.ActionLink("Review Charges", "ReviewCharges", "TripCharges", null, new { @class = "btn btn-warning btn-sm" })
+                                </div>
+                            </div>
+
+                            <div class="quick-stats">
+                                <div class="quick-stat">
+                                    <span class="stat-number">@Model.PendingChargesCount</span>
+                                    <span class="stat-label">Charges Pending</span>
+                                </div>
+                                <div class="quick-stat">
+                                    <span class="stat-number">@Model.ReadyForDriverTrips</span>
+                                    <span class="stat-label">Ready for Drivers</span>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <i class="fas fa-check-circle fa-2x"></i>
+                            <p>No pending charges</p>
+                            <p class="text-muted">All charges have been reviewed</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Recent Trip Requests -->
+            <div class="content-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-clock"></i> Pending Trip Requests</h3>
+                    <span class="badge bg-warning">@Model.PendingRequests</span>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecentTripRequests.Any(t => t.Status == "Pending"))
+                    {
+                        foreach (var trip in Model.RecentTripRequests.Where(t => t.Status == "Pending").Take(5))
+                        {
+                            <div class="request-item">
+                                <div class="request-info">
+                                    <h5>@trip.CustomerName</h5>
+                                    <p class="request-route">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        @trip.PickupLocation → @trip.Destination
+                                    </p>
+                                    <p class="request-meta">
+                                        <span class="passengers">
+                                            <i class="fas fa-users"></i> @trip.NumberOfPeople
+                                        </span>
+                                        <span class="date">
+                                            <i class="fas fa-calendar"></i>
+                                            @trip.RequestedDate.ToString("MMM dd, yyyy")
+                                        </span>
+                                    </p>
+                                </div>
+                                <div class="request-actions">
+                                    @Html.ActionLink("Assign", "Assign", "TripRequests", new { id = trip.TripRequestId }, new { @class = "btn btn-sm btn-primary" })
+                                </div>
+                            </div>
+                        }
+
+                        if (Model.PendingRequests > 5)
+                        {
+                            <div class="view-all">
+                                @Html.ActionLink("View All Pending Requests", "Index", "TripRequests", new { status = "Pending" }, new { @class = "btn btn-outline-primary btn-sm" })
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <i class="fas fa-check-circle fa-2x"></i>
+                            <p>No pending requests</p>
+                            <p class="text-muted">All trip requests have been processed</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="content-row">
+            <!-- Recently Added Taxis -->
+            <div class="content-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-taxi"></i> Recently Added Taxis</h3>
+                </div>
+                <div class="card-body">
+                    @if (Model.RecentlyAddedTaxis.Any())
+                    {
+                        foreach (var taxi in Model.RecentlyAddedTaxis)
+                        {
+                            <div class="taxi-item">
+                                <div class="taxi-registration">
+                                    <strong>@taxi.RegistrationNumber</strong>
+                                </div>
+                                <div class="taxi-details">
+                                    <p>@taxi.Make @taxi.Model (@taxi.Year)</p>
+                                    <p class="taxi-meta">
+                                        <span class="capacity">Capacity: @taxi.Capacity</span>
+                                        <span class="status @(taxi.IsAvailable ? "available" : "busy")">
+                                            @(taxi.IsAvailable ? "Available" : "Busy")
+                                        </span>
+                                    </p>
+                                </div>
+                                <div class="taxi-assignments">
+                                    <small>Driver: @(taxi.Driver.FullName ?? "Not assigned")</small>
+                                    <small>Owner: @taxi.Owner.FullName</small>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <i class="fas fa-taxi fa-2x"></i>
+                            <p>No taxis registered yet</p>
+                            @Html.ActionLink("Add First Taxi", "Create", "Taxis", null, new { @class = "btn btn-primary btn-sm" })
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Ready for Driver Assignment -->
+            <div class="content-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-user-check"></i> Ready for Drivers</h3>
+                    <span class="badge bg-success">@Model.ReadyForDriverTrips</span>
+                </div>
+                <div class="card-body">
+                    @if (Model.ReadyForDriverTrips > 0)
+                    {
+                        <div class="ready-trips-alert">
+                            <i class="fas fa-check-circle text-success"></i>
+                            <div class="alert-content">
+                                <strong>@Model.ReadyForDriverTrips trips ready for drivers</strong>
+                                <p>Charges accepted by customers - ready for driver assignment</p>
+                            </div>
+                            <div class="alert-action">
+                                @Html.ActionLink("Assign Drivers", "ReadyForDriver", "TripRequests", null, new { @class = "btn btn-success btn-sm" })
+                            </div>
+                        </div>
+
+                        <div class="workflow-steps">
+                            <div class="workflow-step completed">
+                                <span class="step-number">1</span>
+                                <span class="step-text">Owner Created Charge</span>
+                            </div>
+                            <div class="workflow-step completed">
+                                <span class="step-number">2</span>
+                                <span class="step-text">Admin Approved</span>
+                            </div>
+                            <div class="workflow-step completed">
+                                <span class="step-number">3</span>
+                                <span class="step-text">Customer Accepted</span>
+                            </div>
+                            <div class="workflow-step current">
+                                <span class="step-number">4</span>
+                                <span class="step-text">Assign Driver</span>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <i class="fas fa-clock fa-2x"></i>
+                            <p>No trips ready for drivers</p>
+                            <p class="text-muted">Trips will appear here after charge acceptance</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions & System Overview -->
+        <div class="content-row">
+            <!-- Quick Actions -->
+            <div class="content-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-bolt"></i> Quick Actions</h3>
+                </div>
+                <div class="card-body">
+                    <div class="quick-actions-grid">
+                        <a href="@Url.Action("Create", "Taxis")" class="action-btn">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>Add New Taxi</span>
+                        </a>
+                        <a href="@Url.Action("RegisterDriver", "Account")" class="action-btn">
+                            <i class="fas fa-user-plus"></i>
+                            <span>Register Driver</span>
+                        </a>
+                        <a href="@Url.Action("RegisterOwner", "Account")" class="action-btn">
+                            <i class="fas fa-user-tie"></i>
+                            <span>Register Owner</span>
+                        </a>
+                        <a href="@Url.Action("Index", "TripRequests")" class="action-btn">
+                            <i class="fas fa-list"></i>
+                            <span>Manage Trips</span>
+                        </a>
+                        <a href="@Url.Action("ReviewCharges", "TripCharges")" class="action-btn">
+                            <i class="fas fa-file-invoice-dollar"></i>
+                            <span>Review Charges</span>
+                        </a>
+                        <a href="@Url.Action("AllCharges", "TripCharges")" class="action-btn">
+                            <i class="fas fa-receipt"></i>
+                            <span>All Charges</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Status -->
+            <div class="content-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-heartbeat"></i> System Status</h3>
+                </div>
+                <div class="card-body">
+                    <div class="status-list">
+                        <div class="status-item online">
+                            <i class="fas fa-circle"></i>
+                            <span>Database Connection</span>
+                            <span class="status-badge">Online</span>
+                        </div>
+                        <div class="status-item online">
+                            <i class="fas fa-circle"></i>
+                            <span>User Authentication</span>
+                            <span class="status-badge">Online</span>
+                        </div>
+                        <div class="status-item online">
+                            <i class="fas fa-circle"></i>
+                            <span>Payment Processing</span>
+                            <span class="status-badge">Online</span>
+                        </div>
+                        <div class="status-item online">
+                            <i class="fas fa-circle"></i>
+                            <span>Email Services</span>
+                            <span class="status-badge">Online</span>
+                        </div>
+                    </div>
+
+                    <div class="system-info">
+                        <h5>Charge Workflow Status</h5>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <label>Pending Charges:</label>
+                                <span class="text-warning">@Model.PendingChargesCount</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Ready for Drivers:</label>
+                                <span class="text-success">@Model.ReadyForDriverTrips</span>
+                            </div>
+                            <div class="info-item">
+                                <label>Active Trips:</label>
+                                <span class="text-primary">@Model.ActiveTrips</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="content-card full-width">
+            <div class="card-header">
+                <h3><i class="fas fa-history"></i> Recent Activity</h3>
+            </div>
+            <div class="card-body">
+                <div class="activity-timeline">
+                    @if (Model.RecentTripRequests.Any())
+                    {
+                        foreach (var trip in Model.RecentTripRequests.Take(8))
+                        {
+                            <div class="activity-item">
+                                <div class="activity-icon">
+                                    @if (trip.Status == "ChargedByOwner")
+                                    {
+                                        <i class="fas fa-file-invoice-dollar" style="background: #ffc107;"></i>
+                                    }
+                                    else if (trip.Status == "ReadyForDriver")
+                                    {
+                                        <i class="fas fa-user-check" style="background: #28a745;"></i>
+                                    }
+                                    else if (trip.Status == "Completed")
+                                    {
+                                        <i class="fas fa-flag-checkered" style="background: #6c757d;"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="fas fa-road"></i>
+                                    }
+                                </div>
+                                <div class="activity-content">
+                                    <p>
+                                        <strong>@trip.CustomerName</strong>
+                                        @if (trip.Status == "ChargedByOwner")
+                                        {
+                                            <text>- Charge submitted by owner</text>
+                                        }
+                                        else if (trip.Status == "ReadyForDriver")
+                                        {
+                                            <text>- Ready for driver assignment</text>
+                                        }
+                                        else
+                                        {
+                                            <text>booked a trip from</text>
+                                    <p class="request-route">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        <strong>@trip.PickupLocation</strong> to <strong>@(trip.Destination ?? "Not specified")</strong>
+                                    </p>
+                                        }
+                                    </p>
+                                    <small class="text-muted">
+                                        @trip.CreatedDate.ToString("MMM dd, yyyy 'at' hh:mm tt") •
+                                        <span class="status @trip.Status.ToLower()">@trip.Status</span>
+                                    </small>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <i class="fas fa-history fa-2x"></i>
+                            <p>No recent activity</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Add new styles for charge management */
+    .charges-card {
+        border-left-color: #e74c3c;
+    }
+
+        .charges-card .stat-icon {
+            color: #e74c3c;
+        }
+
+    .ready-card {
+        border-left-color: #28a745;
+    }
+
+        .ready-card .stat-icon {
+            color: #28a745;
+        }
+
+    .stat-badge.urgent {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        position: absolute;
+        top: 15px;
+        right: 15px;
+    }
+
+    .pending-charges-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .charge-alert, .ready-trips-alert {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 15px;
+        background: #fff3cd;
+        border: 1px solid #ffeaa7;
+        border-radius: 8px;
+    }
+
+    .ready-trips-alert {
+        background: #d4edda;
+        border-color: #c3e6cb;
+    }
+
+    .charge-alert i {
+        color: #e67e22;
+        font-size: 1.5rem;
+    }
+
+    .ready-trips-alert i {
+        color: #28a745;
+        font-size: 1.5rem;
+    }
+
+    .alert-content {
+        flex: 1;
+    }
+
+        .alert-content strong {
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .alert-content p {
+            margin: 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+    .quick-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-top: 10px;
+    }
+
+    .quick-stat {
+        text-align: center;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+
+    .stat-number {
+        display: block;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #2c3e50;
+    }
+
+    .stat-label {
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+
+    .workflow-steps {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+        position: relative;
+    }
+
+        .workflow-steps::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #e9ecef;
+            z-index: 1;
+        }
+
+    .workflow-step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        z-index: 2;
+    }
+
+    .step-number {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #e9ecef;
+        color: #6c757d;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .workflow-step.completed .step-number {
+        background: #28a745;
+        color: white;
+    }
+
+    .workflow-step.current .step-number {
+        background: #007bff;
+        color: white;
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.3);
+    }
+
+    .step-text {
+        font-size: 0.7rem;
+        text-align: center;
+        color: #6c757d;
+        max-width: 60px;
+    }
+
+    .workflow-step.completed .step-text {
+        color: #28a745;
+        font-weight: 600;
+    }
+
+    .workflow-step.current .step-text {
+        color: #007bff;
+        font-weight: 600;
+    }
+
+    /* Update existing styles for new statuses */
+    .status.chargedbyowner {
+        background: #fff3cd;
+        color: #856404;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+    }
+
+    .status.readyfordriver {
+        background: #d4edda;
+        color: #155724;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+    }
+
+    /* Rest of existing styles remain the same */
+    .admin-dashboard {
+        padding: 20px;
+        background: #f8f9fa;
+        min-height: 100vh;
+    }
+
+    .dashboard-header {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+
+        .dashboard-header h2 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .dashboard-header p {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        position: relative;
+        border-left: 4px solid #007bff;
+    }
+
+    .revenue-card {
+        border-left-color: #28a745;
+    }
+
+    .trips-card {
+        border-left-color: #ffc107;
+    }
+
+    .stat-icon {
+        font-size: 2.5rem;
+        color: #007bff;
+    }
+
+    .revenue-card .stat-icon {
+        color: #28a745;
+    }
+
+    .trips-card .stat-icon {
+        color: #ffc107;
+    }
+
+    .stat-info h3 {
+        margin: 0;
+        font-size: 1.8rem;
+        color: #2c3e50;
+        font-weight: 700;
+    }
+
+    .stat-info p {
+        margin: 5px 0 0 0;
+        color: #7f8c8d;
+        font-size: 0.9rem;
+    }
+
+    .stat-trend {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+    }
+
+    .stat-subtext {
+        position: absolute;
+        bottom: 15px;
+        right: 15px;
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+
+    .stat-breakdown {
+        position: absolute;
+        bottom: 15px;
+        right: 15px;
+        display: flex;
+        gap: 5px;
+    }
+
+    .badge.completed {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .badge.active {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .dashboard-content {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+    }
+
+    .content-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+    }
+
+    .content-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        overflow: hidden;
+    }
+
+    .full-width {
+        grid-column: 1 / -1;
+    }
+
+    .card-header {
+        padding: 20px;
+        border-bottom: 1px solid #e9ecef;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+        .card-header h3 {
+            margin: 0;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+    .card-body {
+        padding: 20px;
+    }
+
+    .request-item, .taxi-item {
+        padding: 15px;
+        border-bottom: 1px solid #e9ecef;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+        .request-item:last-child, .taxi-item:last-child {
+            border-bottom: none;
+        }
+
+    .request-info h5 {
+        margin: 0 0 5px 0;
+        color: #2c3e50;
+    }
+
+    .request-route {
+        margin: 0 0 8px 0;
+        color: #6c757d;
+    }
+
+    .request-meta {
+        display: flex;
+        gap: 15px;
+        font-size: 0.9rem;
+        color: #6c757d;
+        margin: 0;
+    }
+
+    .taxi-registration strong {
+        color: #2c3e50;
+        font-size: 1.1rem;
+    }
+
+    .taxi-details p {
+        margin: 2px 0;
+    }
+
+    .taxi-meta {
+        display: flex;
+        gap: 10px;
+        font-size: 0.9rem;
+    }
+
+    .status.available {
+        background: #d4edda;
+        color: #155724;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+    }
+
+    .status.busy {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+    }
+
+    .taxi-assignments {
+        text-align: right;
+        font-size: 0.9rem;
+        color: #6c757d;
+    }
+
+        .taxi-assignments small {
+            display: block;
+        }
+
+    .quick-actions-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+
+    .action-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 20px;
+        background: #f8f9fa;
+        border: 2px dashed #dee2e6;
+        border-radius: 10px;
+        text-decoration: none;
+        color: #495057;
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+
+        .action-btn:hover {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+            transform: translateY(-2px);
+        }
+
+        .action-btn i {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+    .status-list {
+        margin-bottom: 20px;
+    }
+
+    .status-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 0;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+        .status-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-item.online i {
+            color: #28a745;
+        }
+
+    .status-badge {
+        margin-left: auto;
+        padding: 2px 8px;
+        background: #d4edda;
+        color: #155724;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .system-info {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+    }
+
+        .system-info h5 {
+            margin: 0 0 15px 0;
+            color: #2c3e50;
+        }
+
+    .info-grid {
+        display: grid;
+        gap: 10px;
+    }
+
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+    }
+
+        .info-item label {
+            font-weight: 600;
+            color: #495057;
+        }
+
+    .activity-timeline {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .activity-item {
+        display: flex;
+        gap: 15px;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 8px;
+    }
+
+    .activity-icon {
+        width: 40px;
+        height: 40px;
+        background: #007bff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+
+    .activity-content p {
+        margin: 0 0 5px 0;
+        color: #2c3e50;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: #6c757d;
+    }
+
+        .empty-state i {
+            margin-bottom: 15px;
+            color: #dee2e6;
+        }
+
+    .view-all {
+        text-align: center;
+        padding-top: 15px;
+        border-top: 1px solid #e9ecef;
+    }
+
+    @@media (max-width: 768px) {
+        .content-row {
+            grid-template-columns: 1fr;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .quick-actions-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .workflow-steps {
+            flex-direction: column;
+            gap: 15px;
+        }
+
+            .workflow-steps::before {
+                display: none;
+            }
+    }
+</style>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">

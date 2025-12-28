@@ -1,0 +1,205 @@
+﻿
+@model IEnumerable<MinibusTaxiSystem.Models.TripRequest>
+@{
+    ViewBag.Title = "My Trips";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h3 class="mb-0"><i class="fas fa-road mr-2"></i>My Trip History</h3>
+                    <a href="@Url.Action("Index", "Driver")" class="btn btn-light btn-sm">
+                        <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                    </a>
+                </div>
+
+                <div class="card-body">
+                    @if (Model != null && Model.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>Trip ID</th>
+                                        <th>Route</th>
+                                        <th>Customer</th>
+                                        <th>Passengers</th>
+                                        <th>Taxi</th>
+                                        <th>Status</th>
+                                        <th>Requested</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var trip in Model.OrderByDescending(t => t.AssignedDate))
+                                    {
+                                        <tr>
+                                            <td>@trip.TripRequestId</td>
+                                            <td>
+                                                <div><small>From:</small> @trip.PickupLocation</div>
+                                                <div><small>To:</small> @trip.Destination</div>
+                                            </td>
+                                            <td>@trip.CustomerName</td>
+                                            <td>@trip.NumberOfPeople</td>
+                                            <td>@trip.Taxi.RegistrationNumber</td>
+                                            <td>
+                                                <span class="badge @GetStatusBadgeClass(trip.Status)">
+                                                    @trip.Status
+                                                </span>
+                                            </td>
+                                            <td>@trip.RequestedDate.ToString("MMM dd, hh:mm tt")</td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                                    @if (trip.Status == "AssignedToDriver")
+                                                    {
+                                                        using (Html.BeginForm("AcceptTrip", "Driver", new { id = trip.TripRequestId }, FormMethod.Post, new { @class = "d-inline" }))
+                                                        {
+                                                            @Html.AntiForgeryToken()
+                                                            <button type="submit" class="btn btn-success btn-sm" title="Accept Trip">
+                                                                <i class="fas fa-check"></i>
+                                                            </button>
+                                                        }
+                                                        <button type="button" class="btn btn-danger btn-sm" title="Reject Trip"
+                                                                onclick="showRejectModal(@trip.TripRequestId)">
+                                                            <i class="fas fa-times"></i>
+                                                        </button>
+                                                    }
+                                                    else if (trip.Status == "AcceptedByDriver")
+                                                    {
+                                                        using (Html.BeginForm("StartTrip", "Driver", new { id = trip.TripRequestId }, FormMethod.Post, new { @class = "d-inline" }))
+                                                        {
+                                                            @Html.AntiForgeryToken()
+                                                            <button type="submit" class="btn btn-warning btn-sm" title="Start Trip">
+                                                                <i class="fas fa-play"></i>
+                                                            </button>
+                                                        }
+                                                    }
+                                                    else if (trip.Status == "InProgress")
+                                                    {
+                                                        using (Html.BeginForm("CompleteTrip", "Driver", new { id = trip.TripRequestId }, FormMethod.Post, new { @class = "d-inline" }))
+                                                        {
+                                                            @Html.AntiForgeryToken()
+                                                            <button type="submit" class="btn btn-success btn-sm" title="Complete Trip"
+                                                                    onclick="return confirm('Complete this trip?')">
+                                                                <i class="fas fa-flag-checkered"></i>
+                                                            </button>
+                                                        }
+                                                    }
+                                                    <a href="@Url.Action("TripDetails", "Customer", new { id = trip.TripRequestId })"
+                                                       class="btn btn-info btn-sm" title="View Details">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-road fa-4x text-muted mb-3"></i>
+                            <h4 class="text-muted">No Trip History</h4>
+                            <p class="text-muted">You don't have any trip assignments yet.</p>
+                            <a href="@Url.Action("Index", "Driver")" class="btn btn-primary">
+                                <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reject Trip Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            @using (Html.BeginForm("RejectTrip", "Driver", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <input type="hidden" id="rejectTripId" name="id" />
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Reject Trip Assignment</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p>Please provide a reason for rejecting this trip:</p>
+                    <div class="form-group">
+                        <textarea id="rejectionReason" name="rejectionReason" class="form-control" rows="4" required
+                                  placeholder="Explain why you cannot take this trip..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Submit Rejection</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@functions {
+    public string GetStatusBadgeClass(string status)
+    {
+        switch (status)
+        {
+            case "AssignedToDriver": return "badge-info";
+            case "AcceptedByDriver": return "badge-primary";
+            case "InProgress": return "badge-warning";
+            case "Completed": return "badge-success";
+            case "RejectedByDriver": return "badge-danger";
+            default: return "badge-secondary";
+        }
+    }
+}
+
+<style>
+    .badge {
+        font-size: 0.75rem;
+        padding: 0.35em 0.65em;
+    }
+
+    .btn-group-sm > .btn {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+        line-height: 1.5;
+    }
+
+    table td {
+        vertical-align: middle;
+    }
+</style>
+
+<script>function showRejectModal(tripId) {
+        $('#rejectTripId').val(tripId);
+        $('#rejectionReason').val('');
+        $('#rejectModal').modal('show');
+    }
+
+    $(document).ready(function() {
+        // Validate rejection reason
+        $('#rejectModal form').submit(function(e) {
+            var reason = $('#rejectionReason').val().trim();
+            if (!reason) {
+                e.preventDefault();
+                alert('Please provide a reason for rejecting the trip.');
+                $('#rejectionReason').focus();
+            }
+        });
+    });</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.0/dist/js/bootstrap.bundle.min.js"></script>
+
+

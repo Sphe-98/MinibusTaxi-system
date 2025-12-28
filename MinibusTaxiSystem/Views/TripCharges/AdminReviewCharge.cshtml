@@ -1,0 +1,663 @@
+﻿@model MinibusTaxiSystem.Models.TripCharge
+@{
+    ViewBag.Title = "Review Trip Charge";
+}
+
+<div class="admin-review-container">
+    <div class="page-header">
+        <h1><i class="fas fa-clipboard-check"></i> Review Trip Charge</h1>
+        <p class="subtitle">Review and approve trip charge submitted by owner</p>
+    </div>
+
+    <div class="review-content">
+        <!-- Charge Summary -->
+        <div class="charge-summary-card">
+            <div class="summary-header">
+                <h3>Charge Summary</h3>
+                <div class="charge-status @Model.Status.ToLower()">@Model.Status</div>
+            </div>
+            <div class="summary-body">
+                <div class="summary-row">
+                    <div class="summary-item">
+                        <label>Amount</label>
+                        <div class="amount-value">R @Model.Amount.ToString("N2")</div>
+                    </div>
+                    <div class="summary-item">
+                        <label>Submitted Date</label>
+                        <div>@Model.ChargedDate.ToString("MMM dd, yyyy hh:mm tt")</div>
+                    </div>
+                    <div class="summary-item">
+                        <label>Submitted By</label>
+                        <div>@Model.CreatedBy</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trip Details -->
+        <div class="details-card">
+            <h3><i class="fas fa-route"></i> Trip Details</h3>
+            <div class="details-grid">
+                <div class="detail-item">
+                    <label>Route</label>
+                    <div class="route-display">
+                        <span class="from">@Model.TripRequest.PickupLocation</span>
+                        <i class="fas fa-arrow-right"></i>
+                        <span class="to">@Model.TripRequest.Destination</span>
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <label>Request Date</label>
+                    <div>@Model.TripRequest.RequestedDate.ToString("MMM dd, yyyy hh:mm tt")</div>
+                </div>
+                <div class="detail-item">
+                    <label>Passengers</label>
+                    <div>@Model.TripRequest.NumberOfPeople passengers</div>
+                </div>
+                <div class="detail-item">
+                    <label>Customer</label>
+                    <div>@Model.TripRequest.CustomerName</div>
+                </div>
+                <div class="detail-item">
+                    <label>Customer Phone</label>
+                    <div>@Model.TripRequest.CustomerPhone</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Taxi and Owner Details -->
+        <div class="details-card">
+            <h3><i class="fas fa-taxi"></i> Taxi & Owner Details</h3>
+            <div class="details-grid">
+                <div class="detail-item">
+                    <label>Taxi Registration</label>
+                    <div>@Model.TripRequest.Taxi.RegistrationNumber</div>
+                </div>
+                <div class="detail-item">
+                    <label>Taxi Details</label>
+                    <div>@Model.TripRequest.Taxi.Make @Model.TripRequest.Taxi.Model (@Model.TripRequest.Taxi.Year)</div>
+                </div>
+                <div class="detail-item">
+                    <label>Capacity</label>
+                    <div>@Model.TripRequest.Taxi.Capacity passengers</div>
+                </div>
+                <div class="detail-item">
+                    <label>Owner</label>
+                    <div>@Model.TripRequest.Taxi.Owner.FullName</div>
+                </div>
+                <div class="detail-item">
+                    <label>Owner Phone</label>
+                    <div>@Model.TripRequest.Taxi.Owner.Phone</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charge Breakdown -->
+        @if (!string.IsNullOrEmpty(Model.ChargeBreakdown))
+        {
+            <div class="details-card">
+                <h3><i class="fas fa-receipt"></i> Charge Breakdown</h3>
+                <div class="breakdown-content">
+                    <pre>@Model.ChargeBreakdown</pre>
+                </div>
+            </div>
+        }
+
+        <!-- Admin Actions -->
+        <div class="actions-card">
+            <h3><i class="fas fa-cogs"></i> Admin Actions</h3>
+
+            @if (Model.Status == "AdminPending")
+            {
+                <div class="action-buttons">
+                    @using (Html.BeginForm("ApproveCharge", "TripCharges", new { id = Model.TripChargeId }, FormMethod.Post, new { @class = "action-form" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn-approve" onclick="return confirm('Are you sure you want to approve this charge? This will send it to the customer for payment.')">
+                            <i class="fas fa-check-circle"></i> Approve Charge
+                        </button>
+                    }
+
+                    <button type="button" class="btn-reject" onclick="showRejectModal()">
+                        <i class="fas fa-times-circle"></i> Reject Charge
+                    </button>
+                </div>
+            }
+            else
+            {
+                <div class="status-message">
+                    <p>This charge has already been <strong>@Model.Status</strong>.</p>
+                    <p class="text-muted">Reviewed on: @(Model.AdminReviewedDate?.ToString("MMM dd, yyyy hh:mm tt") ?? "Not reviewed")</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Reject Charge Modal -->
+<div id="rejectModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Reject Charge</h3>
+            <button class="modal-close" onclick="closeRejectModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>You are about to reject a charge of <strong>R @Model.Amount.ToString("N2")</strong> submitted by <strong>@Model.TripRequest.Taxi.Owner.FullName</strong>.</p>
+            <p>Please provide a reason for rejection:</p>
+
+            @using (Html.BeginForm("RejectChargeByAdmin", "TripCharges", new { id = Model.TripChargeId }, FormMethod.Post, new { id = "rejectForm" }))
+            {
+                @Html.AntiForgeryToken()
+                <div class="form-group">
+                    <label for="rejectionReason">Rejection Reason:</label>
+                    <textarea id="rejectionReason" name="rejectionReason" class="form-control" rows="4"
+                              placeholder="Please explain why you are rejecting this charge. This feedback will be sent to the owner..."
+                              required></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="closeRejectModal()">Cancel</button>
+                    <button type="submit" class="btn-confirm-reject">Submit Rejection</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .admin-review-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 20px;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding: 30px 0;
+        background: linear-gradient(135deg, #007749 0%, #00A86B 100%);
+        color: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 119, 73, 0.2);
+    }
+
+        .page-header h1 {
+            margin: 0 0 10px 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .page-header .subtitle {
+            margin: 0;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .page-header i {
+            margin-right: 15px;
+        }
+
+    .review-content {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+    }
+
+    /* Cards */
+    .charge-summary-card,
+    .details-card,
+    .actions-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        padding: 25px;
+        border-left: 4px solid #007749;
+    }
+
+    .charge-summary-card {
+        border-left-color: #007749;
+    }
+
+    .details-card {
+        border-left-color: #17a2b8;
+    }
+
+    .actions-card {
+        border-left-color: #ffc107;
+    }
+
+    /* Summary Card */
+    .summary-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+        .summary-header h3 {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 1.3rem;
+        }
+
+    .charge-status {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+        .charge-status.adminpending {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .charge-status.customerpending {
+            background: #cce7ff;
+            color: #004085;
+            border: 1px solid #b3d7ff;
+        }
+
+        .charge-status.accepted {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .charge-status.rejected {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f1b0b7;
+        }
+
+    .summary-body {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .summary-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+    }
+
+    .summary-item label {
+        display: block;
+        font-weight: 600;
+        color: #6c757d;
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .summary-item div {
+        color: #2c3e50;
+        font-size: 1rem;
+    }
+
+    .amount-value {
+        font-size: 1.8rem !important;
+        font-weight: 700;
+        color: #28a745;
+    }
+
+    /* Details Cards */
+    .details-card h3 {
+        margin: 0 0 20px 0;
+        color: #2c3e50;
+        font-size: 1.3rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+    }
+
+    .detail-item label {
+        display: block;
+        font-weight: 600;
+        color: #6c757d;
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+    }
+
+    .detail-item div {
+        color: #2c3e50;
+        font-size: 1rem;
+    }
+
+    .route-display {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .from, .to {
+        font-weight: 500;
+    }
+
+    .route-display .fas.fa-arrow-right {
+        color: #6c757d;
+        font-size: 0.8rem;
+    }
+
+    /* Breakdown */
+    .breakdown-content {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 15px;
+    }
+
+        .breakdown-content pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: #2c3e50;
+        }
+
+    /* Actions */
+    .actions-card h3 {
+        margin: 0 0 20px 0;
+        color: #2c3e50;
+        font-size: 1.3rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .action-form {
+        margin: 0;
+    }
+
+    .btn-approve, .btn-reject {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 1rem;
+    }
+
+    .btn-approve {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+    }
+
+        .btn-approve:hover {
+            background: linear-gradient(135deg, #218838 0%, #1e9e8a 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        }
+
+    .btn-reject {
+        background: linear-gradient(135deg, #dc3545 0%, #e83e8c 100%);
+        color: white;
+    }
+
+        .btn-reject:hover {
+            background: linear-gradient(135deg, #c82333 0%, #d91a7a 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+        }
+
+    .status-message {
+        text-align: center;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border: 1px solid #e9ecef;
+    }
+
+        .status-message p {
+            margin: 0 0 10px 0;
+            color: #2c3e50;
+        }
+
+    .text-muted {
+        color: #6c757d !important;
+        font-size: 0.9rem;
+    }
+
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+        backdrop-filter: blur(5px);
+    }
+
+    .modal-content {
+        background-color: white;
+        margin: 10% auto;
+        padding: 0;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        animation: modalSlideIn 0.3s ease;
+    }
+
+    @@keyframes modalSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-50px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 24px;
+        border-bottom: 1px solid #e9ecef;
+        background: #f8f9fa;
+        border-radius: 12px 12px 0 0;
+    }
+
+        .modal-header h3 {
+            margin: 0;
+            color: #2c3e50;
+        }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #6c757d;
+        padding: 0;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: background-color 0.2s ease;
+    }
+
+        .modal-close:hover {
+            background-color: #e9ecef;
+        }
+
+    .modal-body {
+        padding: 24px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+        resize: vertical;
+        font-family: inherit;
+    }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 2px rgba(0,123,255,0.25);
+        }
+
+    .modal-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+    }
+
+    .btn-cancel {
+        background: #6c757d;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+        .btn-cancel:hover {
+            background: #5a6268;
+        }
+
+    .btn-confirm-reject {
+        background: #dc3545;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+        .btn-confirm-reject:hover {
+            background: #c82333;
+        }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .admin-review-container {
+            padding: 15px;
+        }
+
+        .page-header {
+            padding: 20px 15px;
+        }
+
+            .page-header h1 {
+                font-size: 2rem;
+            }
+
+        .summary-row,
+        .details-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .btn-approve, .btn-reject {
+            justify-content: center;
+        }
+
+        .modal-content {
+            width: 95%;
+            margin: 5% auto;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .page-header h1 {
+            font-size: 1.8rem;
+        }
+
+        .charge-summary-card,
+        .details-card,
+        .actions-card {
+            padding: 20px;
+        }
+
+        .route-display {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 5px;
+        }
+
+            .route-display .fas.fa-arrow-right {
+                transform: rotate(90deg);
+                margin-left: 0;
+            }
+    }
+</style>
+
+<script>function showRejectModal() {
+        document.getElementById('rejectModal').style.display = 'block';
+    }
+
+    function closeRejectModal() {
+        document.getElementById('rejectModal').style.display = 'none';
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // Close modal when clicking outside
+        window.addEventListener('click', function (event) {
+            const modal = document.getElementById('rejectModal');
+            if (event.target === modal) {
+                closeRejectModal();
+            }
+        });
+
+        // Add confirmation for charge approval
+        const approveButton = document.querySelector('.btn-approve');
+        if (approveButton) {
+            approveButton.addEventListener('click', function (e) {
+                if (!confirm('Are you sure you want to approve this charge? This will send it to the customer for payment.')) {
+                    e.preventDefault();
+                }
+            });
+        }
+    });</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">

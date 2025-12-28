@@ -1,0 +1,195 @@
+﻿@model IEnumerable<MinibusTaxiSystem.Models.TripCharge>
+@{
+    ViewBag.Title = "Pending Charges";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<div class="pending-charges-container">
+    <div class="header-section">
+        <h2><i class="fas fa-money-bill-wave"></i> Pending Charges</h2>
+        <p>Review and accept or reject pending trip charges below.</p>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        foreach (var charge in Model)
+        {
+            <div class="charge-card pending">
+                <div class="charge-left">
+                    <div class="charge-icon">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                    </div>
+                    <div class="charge-details">
+                        <h4>Trip to <strong>@charge.TripRequest?.Destination</strong></h4>
+                        <p><i class="fas fa-coins"></i> Amount: <strong>R @charge.Amount.ToString("N2")</strong></p>
+                        <p><i class="fas fa-calendar"></i> Charged on: @charge.ChargedDate.ToString("MMM dd, yyyy")</p>
+
+                        @if (!string.IsNullOrEmpty(charge.ChargeBreakdown))
+                        {
+                            <p><i class="fas fa-list"></i> Breakdown: <span>@charge.ChargeBreakdown</span></p>
+                        }
+                    </div>
+                </div>
+
+                <div class="charge-actions">
+                    @Html.ActionLink("Accept", "AcceptCharge", "TripCharges", new { id = charge.TripChargeId }, new { @class = "btn btn-success" })
+                    @Html.ActionLink("Reject", "RejectCharge", "TripCharges", new { id = charge.TripChargeId }, new { @class = "btn btn-danger" })
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="empty-state">
+            <i class="fas fa-check-circle fa-3x"></i>
+            <p>No pending charges</p>
+            <small>All trip charges have been processed.</small>
+        </div>
+    }
+</div>
+
+<style>
+    .pending-charges-container {
+        background: #f8f9fa;
+        min-height: 100vh;
+        padding: 30px;
+    }
+
+    .header-section {
+        background: white;
+        padding: 25px 30px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        margin-bottom: 30px;
+    }
+
+        .header-section h2 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .header-section p {
+            color: #6c757d;
+            margin: 0;
+        }
+
+    .charge-card {
+        background: white;
+        border: 1px solid #e9ecef;
+        border-left: 5px solid #ffc107;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: stretch;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+        .charge-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+    .charge-left {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .charge-icon {
+        font-size: 2rem;
+        color: #ffc107;
+        flex-shrink: 0;
+    }
+
+    .charge-details h4 {
+        margin: 0 0 8px 0;
+        color: #2c3e50;
+    }
+
+    .charge-details p {
+        margin: 4px 0;
+        color: #6c757d;
+        font-size: 0.95rem;
+    }
+
+        .charge-details p i {
+            color: #ffc107;
+            margin-right: 6px;
+        }
+
+    .charge-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-end;
+        justify-content: center;
+    }
+
+    .btn {
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-weight: 600;
+        text-transform: uppercase;
+        transition: all 0.2s ease;
+        font-size: 0.9rem;
+    }
+
+    .btn-success {
+        background-color: #28a745;
+        border: none;
+        color: white;
+    }
+
+        .btn-success:hover {
+            background-color: #218838;
+        }
+
+    .btn-danger {
+        background-color: #dc3545;
+        border: none;
+        color: white;
+    }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+
+    .empty-state {
+        background: white;
+        padding: 50px;
+        border-radius: 15px;
+        text-align: center;
+        color: #6c757d;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+
+        .empty-state i {
+            color: #28a745;
+            margin-bottom: 15px;
+        }
+
+        .empty-state small {
+            display: block;
+            margin-top: 10px;
+            color: #adb5bd;
+        }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .charge-card {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .charge-actions {
+            flex-direction: row;
+            justify-content: flex-start;
+        }
+    }
+</style>
+
