@@ -1,4 +1,4 @@
-﻿using MinibusTaxiSystem.Models;
+using MinibusTaxiSystem.Models;
 using System.Data.Entity;
 using System.Linq;
 using System.Web.Mvc;
@@ -8,14 +8,13 @@ namespace MinibusTaxiSystem.Controllers
     [Authorize(Roles = "Customer")]
     public class CustomerController : Controller
     {
-        private ApplicationDbContext db = new ApplicationDbContext();
+        private readonly ApplicationDbContext db = new ApplicationDbContext();
 
         // GET: Customer
         public ActionResult Index()
         {
             var userEmail = User.Identity.Name;
 
-            // Get customer's recent trips to extract their name
             var recentTrip = db.TripRequests
                 .Where(t => t.CustomerEmail == userEmail)
                 .OrderByDescending(t => t.CreatedDate)
@@ -43,10 +42,9 @@ namespace MinibusTaxiSystem.Controllers
                     .Include(t => t.Taxi)
                     .Include(t => t.Driver)
                     .ToList(),
-                // FIX: Look for CustomerPending status instead of Pending
                 PendingCharges = db.TripCharges
                     .Where(tc => tc.TripRequest.CustomerEmail == userEmail &&
-                                tc.Status == "CustomerPending") // ← CORRECTED
+                                tc.Status == "CustomerPending")
                     .Include(tc => tc.TripRequest)
                     .ToList(),
                 TotalTrips = db.TripRequests.Count(t => t.CustomerEmail == userEmail),
@@ -96,13 +94,13 @@ namespace MinibusTaxiSystem.Controllers
             return View(trip);
         }
 
-        // View and manage pending charges
+        // View and manage pending charges awaiting customer approval
         public ActionResult PendingCharges()
         {
             var userEmail = User.Identity.Name;
             var pendingCharges = db.TripCharges
                 .Where(tc => tc.TripRequest.CustomerEmail == userEmail &&
-                            tc.Status == "Pending")
+                            tc.Status == "CustomerPending")
                 .Include(tc => tc.TripRequest)
                 .Include(tc => tc.TripRequest.Taxi)
                 .Include(tc => tc.TripRequest.Driver)
@@ -116,6 +114,15 @@ namespace MinibusTaxiSystem.Controllers
         public ActionResult BookTrip()
         {
             return RedirectToAction("Create", "TripRequests");
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                db.Dispose();
+            }
+            base.Dispose(disposing);
         }
     }
 }

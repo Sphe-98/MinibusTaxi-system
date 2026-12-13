@@ -1,4 +1,4 @@
-﻿@model MinibusTaxiSystem.Models.OwnerDashboardViewModel
+@model MinibusTaxiSystem.Models.OwnerDashboardViewModel
 @using MinibusTaxiSystem.Models
 
 @{
@@ -15,7 +15,7 @@
     <!-- Quick Actions -->
     <nav class="quick-actions">
         @Html.ActionLink("Manage Taxis", "Index", "Taxis", null, new { @class = "action-btn" })
-        @Html.ActionLink("View Trip Requests", "TripRequests", "TripCharges", null, new { @class = "action-btn" })
+        @Html.ActionLink("View Trip Requests", "TripRequests", "Owner", null, new { @class = "action-btn" })
         @Html.ActionLink("Charge History", "OwnerChargeHistory", "TripCharges", null, new { @class = "action-btn" })
     </nav>
 
@@ -136,7 +136,7 @@
             <section class="content-card">
                 <header class="card-header">
                     <h3><i class="fas fa-history"></i> Recent Trips</h3>
-                    @Html.ActionLink("View All", "TripRequests", "TripCharges", null, new { @class = "btn-link" })
+                    @Html.ActionLink("View All", "TripRequests", "Owner", null, new { @class = "btn-link" })
                 </header>
                 <div class="card-body scrollable" data-max-height="300">
                     @if (Model.RecentTrips.Any())
@@ -176,7 +176,7 @@
                         if (Model.RecentTrips.Count() > 8)
                         {
                             <div class="view-all">
-                                @Html.ActionLink("View All Trips", "TripRequests", "TripCharges", null, new { @class = "btn btn-outline" })
+                                @Html.ActionLink("View All Trips", "TripRequests", "Owner", null, new { @class = "btn btn-outline" })
                             </div>
                         }
                     }

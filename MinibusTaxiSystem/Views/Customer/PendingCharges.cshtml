@@ -1,4 +1,4 @@
-﻿@model IEnumerable<MinibusTaxiSystem.Models.TripCharge>
+@model IEnumerable<MinibusTaxiSystem.Models.TripCharge>
 @{
     ViewBag.Title = "Pending Charges";
 }
@@ -33,8 +33,12 @@
                 </div>
 
                 <div class="charge-actions">
-                    @Html.ActionLink("Accept", "AcceptCharge", "TripCharges", new { id = charge.TripChargeId }, new { @class = "btn btn-success" })
-                    @Html.ActionLink("Reject", "RejectCharge", "TripCharges", new { id = charge.TripChargeId }, new { @class = "btn btn-danger" })
+                    @using (Html.BeginForm("AcceptCharge", "TripCharges", new { id = charge.TripChargeId }, FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-success" onclick="return confirm('Are you sure you want to accept this charge?');">Accept</button>
+                    }
+                    @Html.ActionLink("Review / Reject", "ReviewCharge", "TripCharges", new { id = charge.TripChargeId }, new { @class = "btn btn-danger" })
                 </div>
             </div>
         }

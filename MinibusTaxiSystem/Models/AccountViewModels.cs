@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Web.Mvc;
 
@@ -114,7 +114,6 @@ namespace MinibusTaxiSystem.Models
 
         public IEnumerable<SelectListItem> Roles { get; set; }
     }
-}
 
     public class ResetPasswordViewModel
     {
@@ -144,4 +143,4 @@ namespace MinibusTaxiSystem.Models
         [Display(Name = "Email")]
         public string Email { get; set; }
     }
-
+}

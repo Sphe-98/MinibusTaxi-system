@@ -1,20 +1,43 @@
-﻿using MinibusTaxiSystem.Models;
+using MinibusTaxiSystem.Models;
 using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 using System.Net;
-using System.Web;
 using System.Web.Mvc;
-using System.Data.Entity;
 
 namespace MinibusTaxiSystem.Controllers
 {
-   
     public class TripRequestsController : Controller
     {
-        private ApplicationDbContext db = new ApplicationDbContext();
+        private readonly ApplicationDbContext db = new ApplicationDbContext();
 
-        // GET: TripRequests/Create
+        private void PopulateAvailableTaxis(object selectedTaxi = null)
+        {
+            ViewBag.TaxiId = new SelectList(db.Taxis.Where(t => t.IsAvailable), "TaxiId", "RegistrationNumber", selectedTaxi);
+        }
+
+        private void PopulateAssignmentLists()
+        {
+            ViewBag.DriverId = new SelectList(db.Drivers.Where(d => d.IsActive), "DriverId", "FullName");
+            PopulateAvailableTaxis();
+        }
+
+        private void AssignTaxiAndDriver(TripRequest tripRequest, int driverId, int taxiId, string status)
+        {
+            tripRequest.DriverId = driverId;
+            tripRequest.TaxiId = taxiId;
+            tripRequest.Status = status;
+            tripRequest.AssignedDate = DateTime.Now;
+
+            var taxi = db.Taxis.Find(taxiId);
+            if (taxi != null)
+            {
+                taxi.IsAvailable = false;
+            }
+        }
+
+        // GET: TripRequests (Admin View)
         [Authorize(Roles = "Admin")]
         public ActionResult Index(string status = "")
         {
@@ -22,24 +45,23 @@ namespace MinibusTaxiSystem.Controllers
                 .Include(t => t.Taxi)
                 .Include(t => t.Driver);
 
-            // Filter by status if provided
             if (!string.IsNullOrEmpty(status))
             {
                 tripRequests = tripRequests.Where(t => t.Status == status);
             }
 
-            return View(tripRequests.ToList());
+            return View(tripRequests.OrderByDescending(t => t.CreatedDate).ToList());
         }
+
+        // GET: TripRequests/Create
         public ActionResult Create()
         {
-            // Get current logged-in customer
             var user = db.Users.FirstOrDefault(u => u.UserName == User.Identity.Name);
             if (user == null)
             {
                 return RedirectToAction("Login", "Account");
             }
 
-            // Auto-fill the model with customer data
             var model = new TripRequest
             {
                 CustomerName = $"{user.FirstName} {user.LastName}",
@@ -47,7 +69,7 @@ namespace MinibusTaxiSystem.Controllers
                 CustomerPhone = user.Phone
             };
 
-            ViewBag.TaxiId = new SelectList(db.Taxis.Where(t => t.IsAvailable), "TaxiId", "RegistrationNumber");
+            PopulateAvailableTaxis();
             return View(model);
         }
 
@@ -58,18 +80,16 @@ namespace MinibusTaxiSystem.Controllers
         {
             if (ModelState.IsValid)
             {
-                // Ensure the booking is from the logged-in customer
                 var user = db.Users.FirstOrDefault(u => u.UserName == User.Identity.Name);
                 if (user == null)
                 {
                     return RedirectToAction("Login", "Account");
                 }
 
-                // Verify customer details match logged-in user
                 if (tripRequest.CustomerEmail != user.Email)
                 {
                     ModelState.AddModelError("", "You can only book trips with your registered email.");
-                    ViewBag.TaxiId = new SelectList(db.Taxis.Where(t => t.IsAvailable), "TaxiId", "RegistrationNumber");
+                    PopulateAvailableTaxis(tripRequest.TaxiId);
                     return View(tripRequest);
                 }
 
@@ -81,7 +101,7 @@ namespace MinibusTaxiSystem.Controllers
                 return RedirectToAction("Confirmation", new { id = tripRequest.TripRequestId });
             }
 
-            ViewBag.TaxiId = new SelectList(db.Taxis.Where(t => t.IsAvailable), "TaxiId", "RegistrationNumber");
+            PopulateAvailableTaxis(tripRequest.TaxiId);
             return View(tripRequest);
         }
 
@@ -101,14 +121,6 @@ namespace MinibusTaxiSystem.Controllers
             return View(tripRequest);
         }
 
-        // GET: TripRequests (Admin View)
-        [Authorize(Roles = "Admin")]
-        public ActionResult Index()
-        {
-            var tripRequests = db.TripRequests.Include(t => t.Taxi).Include(t => t.Driver);
-            return View(tripRequests.ToList());
-        }
-
         // GET: TripRequests/Assign/5
         [Authorize(Roles = "Admin")]
         public ActionResult Assign(int? id)
@@ -123,8 +135,7 @@ namespace MinibusTaxiSystem.Controllers
                 return HttpNotFound();
             }
 
-            ViewBag.DriverId = new SelectList(db.Drivers.Where(d => d.IsActive), "DriverId", "FullName");
-            ViewBag.TaxiId = new SelectList(db.Taxis.Where(t => t.IsAvailable), "TaxiId", "RegistrationNumber");
+            PopulateAssignmentLists();
             return View(tripRequest);
         }
 
@@ -137,18 +148,7 @@ namespace MinibusTaxiSystem.Controllers
             TripRequest tripRequest = db.TripRequests.Find(id);
             if (tripRequest != null)
             {
-                tripRequest.DriverId = driverId;
-                tripRequest.TaxiId = taxiId;
-                tripRequest.Status = "Assigned";
-                tripRequest.AssignedDate = System.DateTime.Now;
-
-                // Mark taxi as unavailable
-                var taxi = db.Taxis.Find(taxiId);
-                if (taxi != null)
-                {
-                    taxi.IsAvailable = false;
-                }
-
+                AssignTaxiAndDriver(tripRequest, driverId, taxiId, "Assigned");
                 db.SaveChanges();
             }
             return RedirectToAction("Index");
@@ -159,43 +159,54 @@ namespace MinibusTaxiSystem.Controllers
         public ActionResult DriverRequests()
         {
             var user = db.Users.FirstOrDefault(u => u.UserName == User.Identity.Name);
-            var driver = db.Drivers.FirstOrDefault(d => d.UserId == user.Id);
+            var driver = user == null ? null : db.Drivers.FirstOrDefault(d => d.UserId == user.Id);
 
             if (driver != null)
             {
-                var requests = db.TripRequests.Where(r => r.DriverId == driver.DriverId);
-                return View(requests.ToList());
+                var requests = db.TripRequests.Where(r => r.DriverId == driver.DriverId).ToList();
+                return View(requests);
             }
 
-            return View();
+            return View(new List<TripRequest>());
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Roles = "Driver")]
         public ActionResult AcceptRequest(int id)
         {
-            var request = db.TripRequests.Find(id);
+            var user = db.Users.FirstOrDefault(u => u.UserName == User.Identity.Name);
+            var driver = user == null ? null : db.Drivers.FirstOrDefault(d => d.UserId == user.Id);
+            var request = driver == null
+                ? null
+                : db.TripRequests.FirstOrDefault(r => r.TripRequestId == id && r.DriverId == driver.DriverId);
+
             if (request != null)
             {
                 request.Status = "Accepted";
-                request.ResponseDate = System.DateTime.Now;
+                request.ResponseDate = DateTime.Now;
                 db.SaveChanges();
             }
             return RedirectToAction("DriverRequests");
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         [Authorize(Roles = "Driver")]
         public ActionResult RejectRequest(int id, string rejectionReason)
         {
-            var request = db.TripRequests.Find(id);
+            var user = db.Users.FirstOrDefault(u => u.UserName == User.Identity.Name);
+            var driver = user == null ? null : db.Drivers.FirstOrDefault(d => d.UserId == user.Id);
+            var request = driver == null
+                ? null
+                : db.TripRequests.FirstOrDefault(r => r.TripRequestId == id && r.DriverId == driver.DriverId);
+
             if (request != null)
             {
                 request.Status = "Rejected";
                 request.RejectionReason = rejectionReason;
-                request.ResponseDate = System.DateTime.Now;
+                request.ResponseDate = DateTime.Now;
 
-                // Mark taxi as available again
                 if (request.TaxiId.HasValue)
                 {
                     var taxi = db.Taxis.Find(request.TaxiId.Value);
@@ -209,7 +220,7 @@ namespace MinibusTaxiSystem.Controllers
             }
             return RedirectToAction("DriverRequests");
         }
-        // Add these methods to TripRequestsController.cs
+
         [HttpGet]
         [AllowAnonymous]
         public JsonResult GetTaxiDetails(int id)
@@ -231,11 +242,6 @@ namespace MinibusTaxiSystem.Controllers
                 })
                 .FirstOrDefault();
 
-            if (taxi == null)
-            {
-                return Json(null, JsonRequestBehavior.AllowGet);
-            }
-
             return Json(taxi, JsonRequestBehavior.AllowGet);
         }
 
@@ -256,11 +262,12 @@ namespace MinibusTaxiSystem.Controllers
                     t.Color,
                     t.TaxiPicture
                 })
-                .Take(10) // Limit to 10 taxis for performance
+                .Take(10)
                 .ToList();
 
             return Json(taxis, JsonRequestBehavior.AllowGet);
         }
+
         [Authorize(Roles = "Admin")]
         public ActionResult AssignDriver(int? id)
         {
@@ -279,7 +286,6 @@ namespace MinibusTaxiSystem.Controllers
                 return RedirectToAction("Index", "Admin");
             }
 
-            // Verify there's an accepted charge
             var acceptedCharge = tripRequest.TripCharges.FirstOrDefault(tc => tc.Status == "Accepted");
             if (acceptedCharge == null)
             {
@@ -287,9 +293,7 @@ namespace MinibusTaxiSystem.Controllers
                 return RedirectToAction("Index", "Admin");
             }
 
-            ViewBag.DriverId = new SelectList(db.Drivers.Where(d => d.IsActive), "DriverId", "FullName");
-            ViewBag.TaxiId = new SelectList(db.Taxis.Where(t => t.IsAvailable), "TaxiId", "RegistrationNumber");
-
+            PopulateAssignmentLists();
             return View(tripRequest);
         }
 
@@ -301,18 +305,7 @@ namespace MinibusTaxiSystem.Controllers
             var tripRequest = db.TripRequests.Find(id);
             if (tripRequest != null && tripRequest.Status == "ReadyForDriver")
             {
-                tripRequest.DriverId = driverId;
-                tripRequest.TaxiId = taxiId;
-                tripRequest.Status = "AssignedToDriver"; // New status for driver to accept/reject
-                tripRequest.AssignedDate = DateTime.Now;
-
-                // Mark taxi as unavailable
-                var taxi = db.Taxis.Find(taxiId);
-                if (taxi != null)
-                {
-                    taxi.IsAvailable = false;
-                }
-
+                AssignTaxiAndDriver(tripRequest, driverId, taxiId, "AssignedToDriver");
                 db.SaveChanges();
 
                 TempData["SuccessMessage"] = "Trip assigned to driver successfully! The driver can now accept or reject the trip.";
@@ -324,6 +317,7 @@ namespace MinibusTaxiSystem.Controllers
 
             return RedirectToAction("Index", "Admin");
         }
+
         [Authorize(Roles = "Admin")]
         public ActionResult ReadyForDriver()
         {
@@ -336,6 +330,15 @@ namespace MinibusTaxiSystem.Controllers
                 .ToList();
 
             return View(readyTrips);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                db.Dispose();
+            }
+            base.Dispose(disposing);
         }
     }
 }

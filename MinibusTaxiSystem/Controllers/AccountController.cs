@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.Linq;
 using System.Security.Claims;
@@ -174,7 +174,6 @@ namespace MinibusTaxiSystem.Controllers
         }
 
         //
-        //
         // POST: /Account/Register
         [HttpPost]
         [AllowAnonymous]
@@ -183,28 +182,17 @@ namespace MinibusTaxiSystem.Controllers
         {
             if (ModelState.IsValid)
             {
-                // Prevent anyone from registering with admin email
                 if (model.Email.ToLower() == "admin@taxi.com" || model.Email.ToLower().Contains("admin"))
                 {
                     ModelState.AddModelError("", "Cannot register with admin credentials. Please use different email.");
                     return View(model);
                 }
 
-                var user = new ApplicationUser
-                {
-                    UserName = model.Email,
-                    Email = model.Email,
-                    FirstName = model.FirstName,
-                    LastName = model.LastName,
-                    Phone = model.Phone
-                };
-
+                var user = CreateUserFromViewModel(model);
                 var result = await UserManager.CreateAsync(user, model.Password);
                 if (result.Succeeded)
                 {
-                    // Assign ALL new registrations as "Customer" role by default
                     await UserManager.AddToRoleAsync(user.Id, "Customer");
-
                     await SignInManager.SignInAsync(user, isPersistent: false, rememberBrowser: false);
 
                     return RedirectToAction("Index", "Home");
@@ -250,13 +238,6 @@ namespace MinibusTaxiSystem.Controllers
                     // Don't reveal that the user does not exist or is not confirmed
                     return View("ForgotPasswordConfirmation");
                 }
-
-                // For more information on how to enable account confirmation and password reset please visit https://go.microsoft.com/fwlink/?LinkID=320771
-                // Send an email with this link
-                // string code = await UserManager.GeneratePasswordResetTokenAsync(user.Id);
-                // var callbackUrl = Url.Action("ResetPassword", "Account", new { userId = user.Id, code = code }, protocol: Request.Url.Scheme);		
-                // await UserManager.SendEmailAsync(user.Id, "Reset Password", "Please reset your password by clicking <a href=\"" + callbackUrl + "\">here</a>");
-                // return RedirectToAction("ForgotPasswordConfirmation", "Account");
             }
 
             // If we got this far, something failed, redisplay form
@@ -464,6 +445,7 @@ namespace MinibusTaxiSystem.Controllers
 
             base.Dispose(disposing);
         }
+
         // Driver Registration (Only accessible by Admin)
         [Authorize(Roles = "Admin")]
         public ActionResult RegisterDriver()
@@ -478,28 +460,18 @@ namespace MinibusTaxiSystem.Controllers
         {
             if (ModelState.IsValid)
             {
-                var user = new ApplicationUser
-                {
-                    UserName = model.Email,
-                    Email = model.Email,
-                    FirstName = model.FirstName,
-                    LastName = model.LastName,
-                    Phone = model.Phone
-                };
-
+                var user = CreateUserFromViewModel(model);
                 var result = await UserManager.CreateAsync(user, model.Password);
                 if (result.Succeeded)
                 {
-                    // Assign as Driver role
                     await UserManager.AddToRoleAsync(user.Id, "Driver");
 
-                    // Also create Driver record in database
                     using (var db = new ApplicationDbContext())
                     {
                         var driver = new Driver
                         {
                             FullName = $"{model.FirstName} {model.LastName}",
-                            LicenseNumber = "TEMP_LICENSE", // Admin should update this later
+                            LicenseNumber = string.IsNullOrWhiteSpace(model.LicenseNumber) ? "TEMP_LICENSE" : model.LicenseNumber.Trim(),
                             Phone = model.Phone,
                             Email = model.Email,
                             UserId = user.Id,
@@ -532,22 +504,12 @@ namespace MinibusTaxiSystem.Controllers
         {
             if (ModelState.IsValid)
             {
-                var user = new ApplicationUser
-                {
-                    UserName = model.Email,
-                    Email = model.Email,
-                    FirstName = model.FirstName,
-                    LastName = model.LastName,
-                    Phone = model.Phone
-                };
-
+                var user = CreateUserFromViewModel(model);
                 var result = await UserManager.CreateAsync(user, model.Password);
                 if (result.Succeeded)
                 {
-                    // Assign as Owner role
                     await UserManager.AddToRoleAsync(user.Id, "Owner");
 
-                    // Also create Owner record in database
                     using (var db = new ApplicationDbContext())
                     {
                         var owner = new Owner
@@ -555,7 +517,7 @@ namespace MinibusTaxiSystem.Controllers
                             FullName = $"{model.FirstName} {model.LastName}",
                             Phone = model.Phone,
                             Email = model.Email,
-                            Address = "Address to be updated", // Admin should update this later
+                            Address = string.IsNullOrWhiteSpace(model.Address) ? "Address to be updated" : model.Address.Trim(),
                             UserId = user.Id
                         };
 
@@ -563,12 +525,25 @@ namespace MinibusTaxiSystem.Controllers
                         await db.SaveChangesAsync();
                     }
 
-                    return RedirectToAction("Index", "Owners");
+                    TempData["SuccessMessage"] = "Owner registered successfully!";
+                    return RedirectToAction("Index", "Admin");
                 }
                 AddErrors(result);
             }
 
             return View(model);
+        }
+
+        private static ApplicationUser CreateUserFromViewModel(RegisterViewModel model)
+        {
+            return new ApplicationUser
+            {
+                UserName = model.Email,
+                Email = model.Email,
+                FirstName = model.FirstName,
+                LastName = model.LastName,
+                Phone = model.Phone
+            };
         }
 
         #region Helpers

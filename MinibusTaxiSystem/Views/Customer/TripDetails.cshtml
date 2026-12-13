@@ -1,4 +1,4 @@
-﻿@model MinibusTaxiSystem.Models.TripRequest
+@model MinibusTaxiSystem.Models.TripRequest
 
 @{
     ViewBag.Title = "Trip Details";
@@ -255,7 +255,11 @@
                                         <div class="charge-actions">
                                             <p class="action-notice">This charge requires your approval</p>
                                             <div class="action-buttons">
-                                                @Html.ActionLink("Accept Charge", "AcceptCharge", "TripCharges", new { id = charge.TripChargeId }, new { @class = "btn btn-success btn-sm", onclick = "return confirm('Are you sure you want to accept this charge?');" })
+                                                @using (Html.BeginForm("AcceptCharge", "TripCharges", new { id = charge.TripChargeId }, FormMethod.Post, new { @class = "d-inline" }))
+                                                {
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('Are you sure you want to accept this charge?');">Accept Charge</button>
+                                                }
                                                 @Html.ActionLink("Reject Charge", "ReviewCharge", "TripCharges", new { id = charge.TripChargeId }, new { @class = "btn btn-outline-danger btn-sm" })
                                             </div>
                                         </div>

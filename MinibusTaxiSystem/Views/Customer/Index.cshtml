@@ -1,4 +1,4 @@
-﻿@model MinibusTaxiSystem.Models.CustomerDashboardViewModel
+@model MinibusTaxiSystem.Models.CustomerDashboardViewModel
 @{
     ViewBag.Title = "My Dashboard";
 }
@@ -99,7 +99,7 @@
                                             <small>Driver: @trip.Driver.FullName</small>
                                         </div>
                                     }
-                                    @Html.ActionLink("View Details", "Details", "TripRequests", new { id = trip.TripRequestId }, new { @class = "btn-details" })
+                                    @Html.ActionLink("View Details", "TripDetails", "Customer", new { id = trip.TripRequestId }, new { @class = "btn-details" })
                                 </div>
                             </div>
                         }
@@ -644,4 +644,4 @@
     }
 </style>
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
